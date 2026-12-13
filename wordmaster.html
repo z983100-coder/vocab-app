@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>영단어 암기장</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-muted: #F2ECE1;
+    --border: #E5DDD0;
+    --text: #1E242B;
+    --text-muted: #66707D;
+    --accent: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --green: #15803D;
+    --green-soft: #ECFDF5;
+    --red: #B91C1C;
+    --red-soft: #FEF2F2;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --shadow: 0 8px 24px rgba(30, 36, 43, 0.07);
+    --radius: 18px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141619;
+      --surface: #1E2228;
+      --surface-muted: #272C34;
+      --border: #323842;
+      --text: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --green: #4ADE80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    min-height: 100dvh;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px;
+  }
+
+  .deck-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .word-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    background: var(--surface-muted);
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  /* Controls row */
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Flashcard */
+  .card-stage {
+    perspective: 1000px;
+    width: 100%;
+    min-height: 250px;
+  }
+
+  .flashcard {
+    position: relative;
+    width: 100%;
+    min-height: 250px;
+    transform-style: preserve-3d;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .flashcard.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .card-back {
+    transform: rotateY(180deg);
+  }
+
+  .card-label {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .speak-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .word-en {
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: clamp(28px, 7vw, 38px);
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+    line-height: 1.25;
+  }
+
+  .word-en-sub {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .word-ko {
+    font-size: clamp(22px, 5.5vw, 28px);
+    font-weight: 700;
+    color: var(--accent);
+    word-break: keep-all;
+    line-height: 1.35;
+  }
+
+  .tap-hint {
+    position: absolute;
+    bottom: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Card Actions */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, opacity 0.15s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-again {
+    background: var(--amber-soft);
+    border-color: transparent;
+    color: var(--amber);
+  }
+
+  .btn-know {
+    background: var(--green-soft);
+    border-color: transparent;
+    color: var(--green);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: #FFFFFF;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .btn-primary { color: #0F172A; }
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  /* Word list drawer */
+  .list-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface-muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .list-items {
+    display: none;
+    flex-direction: column;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .list-items.open { display: flex; }
+
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .list-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .list-speak-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .list-item-en { font-weight: 700; }
+  .list-item-ko { color: var(--text-muted); text-align: right; }
+  .list-item-ko.hidden-ko { filter: blur(5px); user-select: none; cursor: pointer; }
+
+  /* Quiz */
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .quiz-word {
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: clamp(26px, 6.5vw, 34px);
+    font-weight: 700;
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .quiz-opt {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px 16px;
+    border-radius: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .quiz-opt.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .quiz-opt.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .quiz-result-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--accent);
+  }
+
+  .wrong-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .wrong-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--red-soft);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  /* Teacher Input */
+  .editor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .input, .textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 11px 13px;
+    border-radius: 12px;
+  }
+
+  .textarea {
+    min-height: 200px;
+    resize: vertical;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  .preview-box {
+    background: var(--surface-muted);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toast {
+    display: none;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .toast.show { display: block; }
+
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  .day-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .day-btn {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .day-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <h1 class="deck-title" id="deckTitle">수능 필수 영단어</h1>
+    <span class="word-badge" id="wordBadge">10단어</span>
+  </header>
+
+  <nav class="tabs" aria-label="학습 모드">
+    <button class="tab-btn active" data-tab="cards">🃏 암기 카드</button>
+    <button class="tab-btn" data-tab="quiz">🔘 4지선다</button>
+    <button class="tab-btn" data-tab="edit">✏️ 단어 입력</button>
+  </nav>
+
+  <div class="day-bar" id="dayBar" aria-label="DAY 선택"></div>
+
+  <!-- 1. 플래시카드 -->
+  <section class="panel active" id="panel-cards">
+    <div class="controls-row">
+      <div class="chip-group">
+        <button class="chip" id="filterUnknownBtn">모르는 단어만 (0)</button>
+        <button class="chip" id="shuffleBtn">🔀 섞기</button>
+      </div>
+      <span class="counter" id="cardCounter">1 / 10</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="cardProgress" style="width: 10%"></div>
+    </div>
+
+    <div id="cardArea">
+      <div class="card-stage">
+        <div class="flashcard" id="flashcard">
+          <div class="card-face card-front">
+            <span class="card-label">ENGLISH</span>
+            <button class="speak-btn" id="speakBtn" type="button">🔊 발음</button>
+            <div class="word-en" id="cardEn">abandon</div>
+            <span class="tap-hint">카드를 탭하면 뜻이 보여요</span>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-label">MEANING</span>
+            <div class="word-en-sub" id="cardEnSub">abandon</div>
+            <div class="word-ko" id="cardKo">버리다, 포기하다</div>
+            <span class="tap-hint">다시 탭하면 영어로 돌아가요</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-grid" style="margin-top: 12px;">
+        <button class="btn btn-again" id="againBtn" type="button">🔁 다시 볼래요</button>
+        <button class="btn btn-know" id="knowBtn" type="button">✅ 외웠어요</button>
+      </div>
+
+      <div class="nav-row" style="margin-top: 6px;">
+        <button class="nav-btn" id="prevCardBtn" type="button">‹ 이전 단어</button>
+        <button class="nav-btn" id="nextCardBtn" type="button">다음 단어 ›</button>
+      </div>
+    </div>
+
+    <div class="empty-state" id="cardDoneBox" style="display: none;">
+      <div style="font-size: 32px;">🎉</div>
+      <div style="font-size: 17px; font-weight: 700;" id="cardDoneTitle">한 바퀴 다 봤어요!</div>
+      <div style="font-size: 14px; color: var(--text-muted);" id="cardDoneSub"></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px;">
+        <button class="btn" id="restartCardsBtn" type="button">처음부터 다시</button>
+        <button class="btn btn-primary" id="goQuizFromDoneBtn" type="button">4지선다 테스트</button>
+      </div>
+    </div>
+
+    <div class="list-box">
+      <div class="list-header" id="toggleListBtn">
+        <span>📋 전체 단어 목록</span>
+        <button class="chip" id="hideKoBtn" type="button" style="padding: 3px 9px; font-size: 12px;">뜻 가리기</button>
+      </div>
+      <div class="list-items" id="wordListItems"></div>
+    </div>
+  </section>
+
+  <!-- 2. 4지선다 테스트 -->
+  <section class="panel" id="panel-quiz">
+    <div class="controls-row">
+      <div class="chip-group">
+        <button class="chip active" id="quizAllBtn" type="button">전체 단어</button>
+        <button class="chip" id="quizUnknownBtn" type="button">모르는 단어만 (0)</button>
+      </div>
+      <span class="counter" id="quizCounter">1 / 10</span>
+    </div>
+
+    <div class="chip-group" id="quizLimitGroup" aria-label="문제 수">
+      <button class="chip quiz-limit-btn" data-limit="10" type="button">10문제</button>
+      <button class="chip quiz-limit-btn" data-limit="20" type="button">20문제</button>
+      <button class="chip quiz-limit-btn" data-limit="30" type="button">30문제</button>
+      <button class="chip quiz-limit-btn active" data-limit="0" type="button">전체</button>
+    </div>
+
+    <div class="quiz-card" id="quizStage">
+      <div class="quiz-word" id="quizWord">abandon</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <button class="btn btn-primary" id="quizNextBtn" type="button" style="display: none;">다음 문제 →</button>
+    </div>
+
+    <div class="quiz-card" id="quizResult" style="display: none;">
+      <div style="text-align: center; font-size: 15px; font-weight: 700; color: var(--text-muted);">테스트 결과</div>
+      <div class="quiz-result-score" id="quizScoreText">0 / 10</div>
+      <div id="quizWrongSection" style="display: none;">
+        <div class="field-label" style="margin-bottom: 6px;">틀린 단어 복습</div>
+        <div class="wrong-list" id="quizWrongList"></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn" id="retryWrongBtn" type="button" style="flex: 1; display: none;">틀린 단어만 다시</button>
+        <button class="btn btn-primary" id="retryAllBtn" type="button" style="flex: 1;">새로 풀기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 선생님 단어 입력 -->
+  <section class="panel" id="panel-edit">
+    <div class="editor-card">
+      <div style="font-size: 14px; color: var(--text-muted);">
+        단어와 뜻을 한 줄에 하나씩 붙여넣고 저장하면, 학습 화면과 카톡 공유 링크에 바로 반영돼요.
+      </div>
+
+      <div>
+        <div class="field-label" style="margin-bottom: 6px;">단어장 제목</div>
+        <input class="input" id="titleInput" type="text" placeholder="예: 고2 9월 모의고사 Day 1">
+      </div>
+
+      <div>
+        <div class="field-label" style="margin-bottom: 6px;">단어 붙여넣기 (단어 + 뜻 / 엑셀 복붙 가능)</div>
+        <textarea class="textarea" id="wordsInput" placeholder="abandon 버리다, 포기하다
+inevitable 피할 수 없는
+attribute ~의 탓으로 돌리다
+1. compromise 타협하다"></textarea>
+      </div>
+
+      <div class="preview-box" id="parsePreview">인식된 단어: 0개</div>
+
+      <div class="toast" id="saveToast">저장했어요! 이제 학생들이 바로 외울 수 있어요.</div>
+
+      <div style="display: flex; gap: 8px;">
+        <button class="btn" id="clearInputBtn" type="button" style="flex: 1;">비우기</button>
+        <button class="btn btn-primary" id="saveWordsBtn" type="button" style="flex: 2;">💾 저장하고 학습하기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const DEFAULT_TITLE = 'Word Master 수능 2000';
+  const ALL_WM_WORDS = [{"day": "DAY 01", "en": "provide", "ko": "v. 공급하다, 준비하다"}, {"day": "DAY 01", "en": "develop", "ko": "v. 개발하다, 발달[발전]하다"}, {"day": "DAY 01", "en": "service", "ko": "n. 서비스, 봉사, 공공 업무"}, {"day": "DAY 01", "en": "inform", "ko": "v. 알리다, 통지하다"}, {"day": "DAY 01", "en": "relationship", "ko": "n. 관계"}, {"day": "DAY 01", "en": "improve", "ko": "v. 향상시키다, 향상하다"}, {"day": "DAY 01", "en": "individual", "ko": "n. 개인 a. 개인의, 개인적인"}, {"day": "DAY 01", "en": "require", "ko": "v. 필요로 하다, 요구하다"}, {"day": "DAY 01", "en": "advise", "ko": "v. 조언하다, 충고하다"}, {"day": "DAY 01", "en": "social", "ko": "a. 사회의, 사교적인"}, {"day": "DAY 01", "en": "amount", "ko": "n. 총액, 총계, 양 v. 총계가 ~이 되다"}, {"day": "DAY 01", "en": "behave", "ko": "v. (예의 바르게) 행동하다"}, {"day": "DAY 01", "en": "employ", "ko": "v. 고용하다, (기술·방법 등을) 쓰다"}, {"day": "DAY 01", "en": "attitude", "ko": "n. 태도, 입장"}, {"day": "DAY 01", "en": "research", "ko": "n. 연구 v. 연구하다, 조사하다"}, {"day": "DAY 01", "en": "audience", "ko": "n. 청중, 관객"}, {"day": "DAY 01", "en": "volunteer", "ko": "n. 자원봉사, 지원자 v. 자원하다"}, {"day": "DAY 01", "en": "influence", "ko": "n. 영향, 영향을 미치는 것[사람] v. 영향을 끼치다"}, {"day": "DAY 01", "en": "terrible", "ko": "a. 끔찍한, 무서운"}, {"day": "DAY 01", "en": "opportunity", "ko": "n. 기회"}, {"day": "DAY 01", "en": "ability", "ko": "n. 능력"}, {"day": "DAY 01", "en": "expense", "ko": "n. 비용, 지출"}, {"day": "DAY 01", "en": "local", "ko": "a. 지방의, 지역의, 장소의"}, {"day": "DAY 01", "en": "involve", "ko": "v. 포함하다, 관련되다, (사건 등에) 말려들게 하다"}, {"day": "DAY 01", "en": "stress", "ko": "n. 스트레스, 강조 v. 강조하다, 압력을 주다"}, {"day": "DAY 01", "en": "therefore", "ko": "ad. 그러므로, 그 결과"}, {"day": "DAY 01", "en": "positive", "ko": "a. 긍정적인, 확신하는"}, {"day": "DAY 01", "en": "average", "ko": "n. 평균 a. 평균의 v. 평균 ~이다"}, {"day": "DAY 01", "en": "ride", "ko": "v. (탈것을) 타다 n. 타기, 타고 가기"}, {"day": "DAY 01", "en": "encourage", "ko": "v. 촉구하다, 격려하다"}, {"day": "DAY 01", "en": "determine", "ko": "v. 결정하다, 결심하다"}, {"day": "DAY 01", "en": "international", "ko": "a. 국제의, 국제적인"}, {"day": "DAY 01", "en": "consume", "ko": "v. 소비하다, 먹다[마시다]"}, {"day": "DAY 01", "en": "impress", "ko": "v. 깊은 인상을 주다, 감동시키다"}, {"day": "DAY 01", "en": "object", "ko": "n. 물체, 목표 v. 반대하다"}, {"day": "DAY 01", "en": "available", "ko": "a. 이용 가능한, 쓸모 있는"}, {"day": "DAY 01", "en": "contain", "ko": "v. 함유하다, 포함하다, 억제하다"}, {"day": "DAY 01", "en": "recognize", "ko": "v. 인지하다, 인정하다"}, {"day": "DAY 01", "en": "material", "ko": "n. 재료, 물질 a. 물질의"}, {"day": "DAY 01", "en": "comfort", "ko": "v. 편안하게 하다, 위로하다 n. 편안, 위로"}, {"day": "DAY 02", "en": "emotion", "ko": "n. 감정"}, {"day": "DAY 02", "en": "amaze", "ko": "v. 놀라게 하다"}, {"day": "DAY 02", "en": "reduce", "ko": "v. 줄이다, 낮추다"}, {"day": "DAY 02", "en": "discover", "ko": "v. 발견하다"}, {"day": "DAY 02", "en": "decide", "ko": "v. 결심하다, 결정하다"}, {"day": "DAY 02", "en": "benefit", "ko": "n. 이익 v. 이익이 되다"}, {"day": "DAY 02", "en": "affect", "ko": "v. 영향을 미치다, ~인 체하다"}, {"day": "DAY 02", "en": "level", "ko": "n. 수준, 수평 a. 수평의 v. 평평하게 하다"}, {"day": "DAY 02", "en": "chemistry", "ko": "n. 화학, 교감(交感)"}, {"day": "DAY 02", "en": "immediate", "ko": "a. 직접의, 즉각적인"}, {"day": "DAY 02", "en": "thus", "ko": "ad. 그러므로, 따라서"}, {"day": "DAY 02", "en": "proper", "ko": "a. 적절한, 알맞은"}, {"day": "DAY 02", "en": "performance", "ko": "n. 공연, 성적, 성과"}, {"day": "DAY 02", "en": "essence", "ko": "n. (사물의) 본질, 정수(精髓)"}, {"day": "DAY 02", "en": "economic", "ko": "a. 경제의, 경제학의"}, {"day": "DAY 02", "en": "cell", "ko": "n. 세포, 작은 방, 독방"}, {"day": "DAY 02", "en": "focus", "ko": "n. 초점 v. 집중하다"}, {"day": "DAY 02", "en": "issue", "ko": "n. 논란거리, 발행, 발행물 v. 발행하다"}, {"day": "DAY 02", "en": "participate", "ko": "v. 참여하다, 참가하다 (in)"}, {"day": "DAY 02", "en": "demand", "ko": "v. 요구하다 n. 수요"}, {"day": "DAY 02", "en": "occur", "ko": "v. (사건이) 일어나다, 발생하다"}, {"day": "DAY 02", "en": "complex", "ko": "a. 복잡한 n. 복합체"}, {"day": "DAY 02", "en": "define", "ko": "v. 정의하다, 한계 짓다, 한정하다"}, {"day": "DAY 02", "en": "proud", "ko": "a. 자랑스러워하는, 자만하는"}, {"day": "DAY 02", "en": "aware", "ko": "a. 인지하는, 알고 있는"}, {"day": "DAY 02", "en": "contact", "ko": "n. 접촉 v. 접촉하다"}, {"day": "DAY 02", "en": "profession", "ko": "n. 직업, 직종"}, {"day": "DAY 02", "en": "detail", "ko": "n. 세부 v. 상술하다"}, {"day": "DAY 02", "en": "approach", "ko": "v. 접근하다 n. 접근"}, {"day": "DAY 02", "en": "career", "ko": "n. 직업, 경력"}, {"day": "DAY 02", "en": "package", "ko": "n. 꾸러미, 포장 v. 포장하다"}, {"day": "DAY 02", "en": "disappear", "ko": "v. 사라지다"}, {"day": "DAY 02", "en": "novel", "ko": "n. (장편) 소설 a. 참신한"}, {"day": "DAY 02", "en": "secure", "ko": "a. 안전한 v. 안전하게 하다, 확보하다"}, {"day": "DAY 02", "en": "fashion", "ko": "n. 유행, 패션, 방식 v. 만들어 내다"}, {"day": "DAY 02", "en": "despite", "ko": "p. ~에도 불구하고"}, {"day": "DAY 02", "en": "background", "ko": "n. 배경, 배경 지식, 이유"}, {"day": "DAY 02", "en": "solution", "ko": "n. 해결, 해결책, 용액"}, {"day": "DAY 02", "en": "generate", "ko": "v. 일으키다, 발생시키다"}, {"day": "DAY 02", "en": "eventually", "ko": "ad. 결국"}, {"day": "DAY 03", "en": "decrease", "ko": "v. 줄다[감소하다], 줄이다 n. 감소"}, {"day": "DAY 03", "en": "recycle", "ko": "v. 재활용하다"}, {"day": "DAY 03", "en": "desire", "ko": "n. 욕망, 욕구 v. 바라다"}, {"day": "DAY 03", "en": "balance", "ko": "n. 균형, 은행 잔고 v. 균형을 이루다"}, {"day": "DAY 03", "en": "negative", "ko": "a. 부정적인"}, {"day": "DAY 03", "en": "follow", "ko": "v. 따라가다, (규칙을) 따르다"}, {"day": "DAY 03", "en": "account", "ko": "n. 은행 계좌, 이야기, 설명 v. 설명하다"}, {"day": "DAY 03", "en": "publish", "ko": "v. 발표하다, 출판하다"}, {"day": "DAY 03", "en": "occasion", "ko": "n. 경우, 특별한 일"}, {"day": "DAY 03", "en": "replace", "ko": "v. 대체하다"}, {"day": "DAY 03", "en": "constant", "ko": "a. 일정한, 불변의 n. (수학에서의) 상수"}, {"day": "DAY 03", "en": "expert", "ko": "n. 전문가"}, {"day": "DAY 03", "en": "term", "ko": "n. 용어, 기간, 학기"}, {"day": "DAY 03", "en": "relieve", "ko": "v. 경감하다, 안도시키다"}, {"day": "DAY 03", "en": "describe", "ko": "v. 묘사하다, 표현하다"}, {"day": "DAY 03", "en": "biology", "ko": "n. 생물학"}, {"day": "DAY 03", "en": "due", "ko": "a. 만기의, ~하기로 되어 있는"}, {"day": "DAY 03", "en": "equipment", "ko": "n. 장치, 장비"}, {"day": "DAY 03", "en": "congratulate", "ko": "v. 축하하다"}, {"day": "DAY 03", "en": "birth", "ko": "n. 탄생"}, {"day": "DAY 03", "en": "compose", "ko": "v. 구성하다, 작곡하다, 작문하다"}, {"day": "DAY 03", "en": "genius", "ko": "n. 천재, 천재성"}, {"day": "DAY 03", "en": "reflect", "ko": "v. 반영하다, 반사하다, 숙고하다"}, {"day": "DAY 03", "en": "cause", "ko": "v. ~의 원인이 되다, 야기하다 n. 원인"}, {"day": "DAY 03", "en": "frequent", "ko": "a. 빈번한 v. (장소·모임에) 자주 가다"}, {"day": "DAY 03", "en": "factor", "ko": "n. 요인, 요소"}, {"day": "DAY 03", "en": "extreme", "ko": "a. 극단의 n. 극단"}, {"day": "DAY 03", "en": "tend", "ko": "v. (~하는) 경향이 있다 (to), 돌보다"}, {"day": "DAY 03", "en": "politics", "ko": "n. 정치, 정치학"}, {"day": "DAY 03", "en": "insist", "ko": "v. 주장하다"}, {"day": "DAY 03", "en": "extend", "ko": "v. 연장하다, 넓히다"}, {"day": "DAY 03", "en": "lonely", "ko": "a. 외로운"}, {"day": "DAY 03", "en": "habitat", "ko": "n. 서식지, 주거지"}, {"day": "DAY 03", "en": "mental", "ko": "a. 정신의"}, {"day": "DAY 03", "en": "steady", "ko": "a. 안정된, 한결같은, 꾸준한"}, {"day": "DAY 03", "en": "exchange", "ko": "v. 교환하다"}, {"day": "DAY 03", "en": "active", "ko": "a. 활동적인, 적극적인"}, {"day": "DAY 03", "en": "species", "ko": "n. (생물 분류상의) 종(種)"}, {"day": "DAY 03", "en": "athletic", "ko": "a. 운동의, 운동 경기의"}, {"day": "DAY 03", "en": "dental", "ko": "a. 치아의"}, {"day": "DAY 04", "en": "delight", "ko": "n. 기쁨 v. 기쁘게 하다"}, {"day": "DAY 04", "en": "confident", "ko": "a. 자신 있는"}, {"day": "DAY 04", "en": "gradually", "ko": "ad. 점차, 서서히"}, {"day": "DAY 04", "en": "shadow", "ko": "n. 그림자 v. 그늘지게 하다"}, {"day": "DAY 04", "en": "access", "ko": "n. 접근, 이용 v. 접근하다"}, {"day": "DAY 04", "en": "announce", "ko": "v. 발표하다, 알리다"}, {"day": "DAY 04", "en": "allow", "ko": "v. 허락하다, 인정하다"}, {"day": "DAY 04", "en": "firm", "ko": "a. 확고한, 단단한 n. 회사"}, {"day": "DAY 04", "en": "vary", "ko": "v. 바꾸다, 변하다, 다르다"}, {"day": "DAY 04", "en": "injure", "ko": "v. 상처를 입히다, 손상시키다"}, {"day": "DAY 04", "en": "permit", "ko": "v. 허용[허락]하다"}, {"day": "DAY 04", "en": "response", "ko": "n. 응답, 반응"}, {"day": "DAY 04", "en": "threat", "ko": "n. 위협, 협박"}, {"day": "DAY 04", "en": "electricity", "ko": "n. 전기"}, {"day": "DAY 04", "en": "disabled", "ko": "a. 장애를 가진, 무능력하게 된"}, {"day": "DAY 04", "en": "lack", "ko": "n. 부족 v. ~이 부족하다"}, {"day": "DAY 04", "en": "signify", "ko": "v. 의미하다, 중요하다"}, {"day": "DAY 04", "en": "concentrate", "ko": "v. 집중하다"}, {"day": "DAY 04", "en": "emphasize", "ko": "v. 강조하다"}, {"day": "DAY 04", "en": "astronomy", "ko": "n. 천문학"}, {"day": "DAY 04", "en": "flood", "ko": "n. 홍수 v. 범람시키다"}, {"day": "DAY 04", "en": "fuel", "ko": "n. 연료 v. 연료를 가하다"}, {"day": "DAY 04", "en": "manufacture", "ko": "v. 제조하다 n. 제조(업), 제품"}, {"day": "DAY 04", "en": "movement", "ko": "n. 움직임, 운동"}, {"day": "DAY 04", "en": "capable", "ko": "a. ~을 할 수 있는, 유능한"}, {"day": "DAY 04", "en": "combine", "ko": "v. 결합시키다, 겸비하다"}, {"day": "DAY 04", "en": "gene", "ko": "n. 유전자"}, {"day": "DAY 04", "en": "increase", "ko": "v. (수량이) 증가하다 n. 증가, 이자"}, {"day": "DAY 04", "en": "victim", "ko": "n. 희생, 희생자"}, {"day": "DAY 04", "en": "pressure", "ko": "n. 압력, 압박 v. 압력을 가하다"}, {"day": "DAY 04", "en": "accompany", "ko": "v. 동반[동행]하다, 수반하다"}, {"day": "DAY 04", "en": "frustrate", "ko": "v. 좌절시키다"}, {"day": "DAY 04", "en": "construct", "ko": "v. 건설하다"}, {"day": "DAY 04", "en": "dwindle", "ko": "v. 점점 줄어들다, 저하되다"}, {"day": "DAY 04", "en": "commerce", "ko": "n. 상업, 교역"}, {"day": "DAY 04", "en": "entertain", "ko": "v. 즐겁게 하다"}, {"day": "DAY 04", "en": "predict", "ko": "v. 예언하다, 예측하다"}, {"day": "DAY 04", "en": "apologize", "ko": "v. 사과하다"}, {"day": "DAY 04", "en": "sight", "ko": "n. 시야, 광경, 시력"}, {"day": "DAY 04", "en": "quantity", "ko": "n. 양(量)"}, {"day": "DAY 05", "en": "conclude", "ko": "v. 결론짓다, 끝내다"}, {"day": "DAY 05", "en": "donate", "ko": "v. 기부하다"}, {"day": "DAY 05", "en": "personality", "ko": "n. 개성, 성격, 특색"}, {"day": "DAY 05", "en": "struggle", "ko": "v. 싸우다, 노력하다 n. 투쟁, 노력"}, {"day": "DAY 05", "en": "advantage", "ko": "n. 유리한 점, 이익"}, {"day": "DAY 05", "en": "variety", "ko": "n. 다양, 다양성"}, {"day": "DAY 05", "en": "enable", "ko": "v. 가능하게 하다"}, {"day": "DAY 05", "en": "instruction", "ko": "n. 지시, 제품 사용 설명서, 가르침"}, {"day": "DAY 05", "en": "assume", "ko": "v. 추정하다, (태도 등을) 취하다"}, {"day": "DAY 05", "en": "attempt", "ko": "v. 시도하다 n. 시도"}, {"day": "DAY 05", "en": "incredible", "ko": "a. 믿을 수 없는, (믿기 어려울 만큼) 굉장한"}, {"day": "DAY 05", "en": "feature", "ko": "n. 특징, 특집 기사, 얼굴 생김새 v. ~을 특징으로 하다"}, {"day": "DAY 05", "en": "confuse", "ko": "v. 혼동하다, 혼란시키다"}, {"day": "DAY 05", "en": "electronic", "ko": "a. 전자의"}, {"day": "DAY 05", "en": "absorb", "ko": "v. 흡수하다, (사람·마음을) 열중시키다"}, {"day": "DAY 05", "en": "indicate", "ko": "v. 가리키다, 나타내다"}, {"day": "DAY 05", "en": "analyze", "ko": "v. 분석하다"}, {"day": "DAY 05", "en": "stock", "ko": "n. 재고품, 저장, 가축 v. 저장하다, (물품을) 들여놓다"}, {"day": "DAY 05", "en": "resident", "ko": "n. 거주자"}, {"day": "DAY 05", "en": "labor", "ko": "n. 노동, 산고 v. 노동하다"}, {"day": "DAY 05", "en": "remark", "ko": "v. 의견을 말하다, ~에 주목하다 n. 의견, 주목"}, {"day": "DAY 05", "en": "moral", "ko": "a. 도덕적인"}, {"day": "DAY 05", "en": "embarrassed", "ko": "a. 당황한"}, {"day": "DAY 05", "en": "claim", "ko": "v. 주장하다 n. 요구, 주장"}, {"day": "DAY 05", "en": "reasonable", "ko": "a. 논리적인, 분별력이 있는"}, {"day": "DAY 05", "en": "interrupt", "ko": "v. 방해하다, 중단하다"}, {"day": "DAY 05", "en": "discount", "ko": "n. 할인 v. 할인하다"}, {"day": "DAY 05", "en": "creature", "ko": "n. 생물, 피조물"}, {"day": "DAY 05", "en": "heal", "ko": "v. 치료하다, 낫게 하다"}, {"day": "DAY 05", "en": "establish", "ko": "v. 설립하다, 확립하다, 제정하다"}, {"day": "DAY 05", "en": "revolution", "ko": "n. 혁명, 갑작스런 변화, 회전"}, {"day": "DAY 05", "en": "criticize", "ko": "v. 비난하다"}, {"day": "DAY 05", "en": "convince", "ko": "v. 확신시키다, 납득시키다"}, {"day": "DAY 05", "en": "efficient", "ko": "a. 효율적인, 유능한"}, {"day": "DAY 05", "en": "stranger", "ko": "n. 낯선 사람, 문외한"}, {"day": "DAY 05", "en": "tide", "ko": "n. 조수(潮水), 흐름"}, {"day": "DAY 05", "en": "obtain", "ko": "v. 획득하다, 통용되다, 행해지다"}, {"day": "DAY 05", "en": "assist", "ko": "v. 도움을 주다"}, {"day": "DAY 05", "en": "disaster", "ko": "n. 재앙, 재난, 재해"}, {"day": "DAY 05", "en": "terrific", "ko": "a. 굉장한, 훌륭한"}, {"day": "DAY 06", "en": "specific", "ko": "a. 구체적인, 특정한"}, {"day": "DAY 06", "en": "react", "ko": "v. 반응하다, 반작용하다"}, {"day": "DAY 06", "en": "independent", "ko": "a. 독립적인"}, {"day": "DAY 06", "en": "theory", "ko": "n. 이론"}, {"day": "DAY 06", "en": "qualify", "ko": "v. 자격을 얻다"}, {"day": "DAY 06", "en": "consider", "ko": "v. 숙고하다, 고려하다"}, {"day": "DAY 06", "en": "recall", "ko": "v. 상기하다, 철회하다, 회수하다 n. 상기, 철회"}, {"day": "DAY 06", "en": "risk", "ko": "n. 위험 v. 위험을 감수하다"}, {"day": "DAY 06", "en": "treatment", "ko": "n. 취급, 대우, 치료(법)"}, {"day": "DAY 06", "en": "engage", "ko": "v. 관여하다, 약속하다, 약혼하다"}, {"day": "DAY 06", "en": "motivate", "ko": "v. 동기를 부여하다"}, {"day": "DAY 06", "en": "clue", "ko": "n. 실마리, 단서"}, {"day": "DAY 06", "en": "cancer", "ko": "n. 암, 악성 종양"}, {"day": "DAY 06", "en": "elder", "ko": "a. 나이가 위인 n. 연장자"}, {"day": "DAY 06", "en": "depress", "ko": "v. 우울하게 하다, 의기소침[낙담]하게 하다"}, {"day": "DAY 06", "en": "fascinate", "ko": "v. 매료시키다, 마음을 빼앗다"}, {"day": "DAY 06", "en": "violent", "ko": "a. 난폭한, 폭력적인"}, {"day": "DAY 06", "en": "alarm", "ko": "n. 놀람, 경보"}, {"day": "DAY 06", "en": "edge", "ko": "n. 가장자리, 날카로움, 우위"}, {"day": "DAY 06", "en": "deserve", "ko": "v. ~을 받을 만하다[가치가 있다]"}, {"day": "DAY 06", "en": "route", "ko": "n. 길, 통로, 항로"}, {"day": "DAY 06", "en": "psychology", "ko": "n. 심리, 심리학"}, {"day": "DAY 06", "en": "passion", "ko": "n. 열정"}, {"day": "DAY 06", "en": "import", "ko": "v. 수입하다, 의미하다 n. 수입"}, {"day": "DAY 06", "en": "purchase", "ko": "v. 구매하다 n. 구매"}, {"day": "DAY 06", "en": "conscience", "ko": "n. 양심"}, {"day": "DAY 06", "en": "pose", "ko": "v. 자세를 취하다, (문제를) 제기하다 n. 자세"}, {"day": "DAY 06", "en": "length", "ko": "n. 길이"}, {"day": "DAY 06", "en": "severe", "ko": "a. 심한, 엄격한"}, {"day": "DAY 06", "en": "decade", "ko": "n. 10년, 10년간"}, {"day": "DAY 06", "en": "occupy", "ko": "v. (시간·장소를) 차지하다, 전념하다"}, {"day": "DAY 06", "en": "acquire", "ko": "v. 습득하다"}, {"day": "DAY 06", "en": "interact", "ko": "v. 상호 작용하다"}, {"day": "DAY 06", "en": "brief", "ko": "a. 간단한 n. 간단한 보고 v. 간단히 알리다"}, {"day": "DAY 06", "en": "observe", "ko": "v. 관찰하다, ~을 보다, 준수하다"}, {"day": "DAY 06", "en": "poetry", "ko": "n. 시, 운문"}, {"day": "DAY 06", "en": "salary", "ko": "n. 급료, 봉급"}, {"day": "DAY 06", "en": "grain", "ko": "n. 곡물, 낟알"}, {"day": "DAY 06", "en": "meaningful", "ko": "a. 의미 있는, 의미심장한"}, {"day": "DAY 06", "en": "weed", "ko": "n. 잡초 v. 잡초를 제거하다"}, {"day": "DAY 07", "en": "survival", "ko": "n. 생존"}, {"day": "DAY 07", "en": "comment", "ko": "n. 논평, 주석(註釋) v. 논평하다"}, {"day": "DAY 07", "en": "leap", "ko": "v. 뛰다, 도약하다 n. 도약"}, {"day": "DAY 07", "en": "survey", "ko": "n. 설문 조사 v. 조사하다, 둘러보다"}, {"day": "DAY 07", "en": "typical", "ko": "a. 전형적인, 대표적인"}, {"day": "DAY 07", "en": "mere", "ko": "a. 단지 ~에 불과한"}, {"day": "DAY 07", "en": "mechanic", "ko": "n. 기계공"}, {"day": "DAY 07", "en": "mood", "ko": "n. 기분, 분위기"}, {"day": "DAY 07", "en": "approve", "ko": "v. 찬성하다, 승인하다"}, {"day": "DAY 07", "en": "rural", "ko": "a. 시골의"}, {"day": "DAY 07", "en": "finance", "ko": "n. 재정, 재무, 금융 v. 자금을 조달하다"}, {"day": "DAY 07", "en": "seek", "ko": "v. 찾다, 추구하다, 노력하다"}, {"day": "DAY 07", "en": "operation", "ko": "n. 작업, 운영, 수술"}, {"day": "DAY 07", "en": "crime", "ko": "n. 범죄"}, {"day": "DAY 07", "en": "awful", "ko": "a. 끔찍한, 지독한"}, {"day": "DAY 07", "en": "series", "ko": "n. 연속, 시리즈물"}, {"day": "DAY 07", "en": "exhausted", "ko": "a. 고갈된, 기진맥진한"}, {"day": "DAY 07", "en": "absolute", "ko": "a. 완전한, 절대적인"}, {"day": "DAY 07", "en": "surround", "ko": "v. 둘러싸다"}, {"day": "DAY 07", "en": "display", "ko": "v. 전시하다, 나타내다 n. 전시"}, {"day": "DAY 07", "en": "policy", "ko": "n. 정책, 수단, 방법"}, {"day": "DAY 07", "en": "mass", "ko": "n. 많은 양, 덩어리, 집단, 대중"}, {"day": "DAY 07", "en": "committee", "ko": "n. (상급 기관에 소속된) 위원회"}, {"day": "DAY 07", "en": "accurate", "ko": "a. 정확한"}, {"day": "DAY 07", "en": "arrange", "ko": "v. 정리하다, 준비하다, 각색하다"}, {"day": "DAY 07", "en": "facility", "ko": "n. 시설, 편의, 재능"}, {"day": "DAY 07", "en": "consult", "ko": "v. 상담하다, 참고하다"}, {"day": "DAY 07", "en": "refer", "ko": "v. 언급하다, 위탁하다"}, {"day": "DAY 07", "en": "attach", "ko": "v. 붙이다, 첨부하다, 소속시키다"}, {"day": "DAY 07", "en": "recover", "ko": "v. 회복하다, 되찾다"}, {"day": "DAY 07", "en": "reward", "ko": "n. 보상 v. 보답하다"}, {"day": "DAY 07", "en": "enormous", "ko": "a. 엄청난, 거대한"}, {"day": "DAY 07", "en": "domestic", "ko": "a. 국내의, 가정의"}, {"day": "DAY 07", "en": "wealth", "ko": "n. 부(富), 재산"}, {"day": "DAY 07", "en": "elementary", "ko": "a. 초보의, 기초적인"}, {"day": "DAY 07", "en": "gap", "ko": "n. 격차, 틈"}, {"day": "DAY 07", "en": "except", "ko": "p. ~을 제외하고는 v. 제외하다"}, {"day": "DAY 07", "en": "journey", "ko": "n. 여행"}, {"day": "DAY 07", "en": "plain", "ko": "a. 평범한, 명백한"}, {"day": "DAY 07", "en": "downtown", "ko": "n. 도심 a. 도심의 ad. 도심지에"}, {"day": "DAY 08", "en": "previous", "ko": "a. 앞의, 이전의"}, {"day": "DAY 08", "en": "produce", "ko": "v. 생산하다, 제조하다"}, {"day": "DAY 08", "en": "remain", "ko": "v. 여전히 ~이다, 남다"}, {"day": "DAY 08", "en": "break", "ko": "v. 깨다, (기기 등을) 고장 내다"}, {"day": "DAY 08", "en": "slight", "ko": "a. 약간의, 경미한"}, {"day": "DAY 08", "en": "include", "ko": "v. 포함하다"}, {"day": "DAY 08", "en": "delay", "ko": "v. 연기하다, 미루다 n. 지연"}, {"day": "DAY 08", "en": "file", "ko": "n. 서류철 v. 파일에 철하다, (소송 등을) 제기하다"}, {"day": "DAY 08", "en": "ethic", "ko": "n. 윤리"}, {"day": "DAY 08", "en": "instant", "ko": "a. 즉각의, 즉석의 n. 순간"}, {"day": "DAY 08", "en": "reveal", "ko": "v. 드러내다, 폭로하다"}, {"day": "DAY 08", "en": "breed", "ko": "v. 낳다, 양육하다"}, {"day": "DAY 08", "en": "leisure", "ko": "n. 여가, 자유 시간 a. 한가한"}, {"day": "DAY 08", "en": "urban", "ko": "a. 도시의"}, {"day": "DAY 08", "en": "witness", "ko": "n. 목격자, 증인 v. 목격하다"}, {"day": "DAY 08", "en": "admit", "ko": "v. 인정하다, 입장을 허락하다"}, {"day": "DAY 08", "en": "muscle", "ko": "n. 근육, 힘, 강제"}, {"day": "DAY 08", "en": "device", "ko": "n. 장치, 고안, 방책"}, {"day": "DAY 08", "en": "suppose", "ko": "v. 가정하다, 추측하다"}, {"day": "DAY 08", "en": "owe", "ko": "v. 빚지고 있다, (명예·성공 등을) ~에 돌리다"}, {"day": "DAY 08", "en": "intend", "ko": "v. ~할 작정이다, 의도하다"}, {"day": "DAY 08", "en": "aspect", "ko": "n. 관점, 양상, 면"}, {"day": "DAY 08", "en": "potential", "ko": "a. 잠재적인 n. 잠재력"}, {"day": "DAY 08", "en": "award", "ko": "v. 수여하다 n. 상"}, {"day": "DAY 08", "en": "preserve", "ko": "v. 보존하다, 보호하다"}, {"day": "DAY 08", "en": "spot", "ko": "n. 지점, 얼룩 v. 발견하다, 얼룩지게 하다"}, {"day": "DAY 08", "en": "underground", "ko": "a. 지하의, 비밀의 n. 지하"}, {"day": "DAY 08", "en": "consequence", "ko": "n. 결과, 중요성"}, {"day": "DAY 08", "en": "target", "ko": "n. 목표, 표적 v. 목표로 삼다"}, {"day": "DAY 08", "en": "unless", "ko": "c. ~이 아닌 한, 만약 ~이 아니면"}, {"day": "DAY 08", "en": "accomplish", "ko": "v. 이루다, 성취하다"}, {"day": "DAY 08", "en": "adopt", "ko": "v. 채택하다, 입양하다"}, {"day": "DAY 08", "en": "unique", "ko": "a. 독특한, 유일한"}, {"day": "DAY 08", "en": "slip", "ko": "v. 미끄러지다, 실수하다 n. 종이 조각"}, {"day": "DAY 08", "en": "civilization", "ko": "n. 문명"}, {"day": "DAY 08", "en": "row", "ko": "n. 열, 줄 v. 배를 젓다"}, {"day": "DAY 08", "en": "horizon", "ko": "n. 수평선, 지평선"}, {"day": "DAY 08", "en": "atmosphere", "ko": "n. 대기, 분위기"}, {"day": "DAY 08", "en": "label", "ko": "n. 꼬리표, 상표 v. 라벨을 붙이다"}, {"day": "DAY 08", "en": "decorate", "ko": "v. 장식하다, ~에게 훈장을 주다"}, {"day": "DAY 09", "en": "identify", "ko": "v. ~임을 확인하다, 식별하다, 동일시하다"}, {"day": "DAY 09", "en": "standard", "ko": "n. 기준, 표준 a. 기준의, 표준의"}, {"day": "DAY 09", "en": "scale", "ko": "n. 규모, 저울, 비늘"}, {"day": "DAY 09", "en": "evident", "ko": "a. 명백한"}, {"day": "DAY 09", "en": "seldom", "ko": "ad. 거의 ~ 않는"}, {"day": "DAY 09", "en": "secretary", "ko": "n. 비서, 서기관, 장관"}, {"day": "DAY 09", "en": "basis", "ko": "n. 기초, 원리"}, {"day": "DAY 09", "en": "automatic", "ko": "a. 자동적인, 기계적인"}, {"day": "DAY 09", "en": "region", "ko": "n. 지역"}, {"day": "DAY 09", "en": "rise", "ko": "n. 상승 v. 오르다, 일어나다"}, {"day": "DAY 09", "en": "addict", "ko": "v. 중독시키다 n. 중독자"}, {"day": "DAY 09", "en": "disappoint", "ko": "v. 실망시키다"}, {"day": "DAY 09", "en": "artificial", "ko": "a. 인공적인, 인조의"}, {"day": "DAY 09", "en": "possess", "ko": "v. 소유하다, ~의 마음을 사로잡다"}, {"day": "DAY 09", "en": "substance", "ko": "n. 물질, 본질, 실체"}, {"day": "DAY 09", "en": "realistic", "ko": "a. 현실적인, 현실주의의"}, {"day": "DAY 09", "en": "encounter", "ko": "v. (우연히) 만나다 n. 마주침"}, {"day": "DAY 09", "en": "differ", "ko": "v. 다르다, 의견을 달리하다"}, {"day": "DAY 09", "en": "principle", "ko": "n. 원칙, 원리"}, {"day": "DAY 09", "en": "memorize", "ko": "v. 기억하다"}, {"day": "DAY 09", "en": "physics", "ko": "n. 물리학"}, {"day": "DAY 09", "en": "evaluate", "ko": "v. 평가하다"}, {"day": "DAY 09", "en": "tremendous", "ko": "a. 굉장한, 무시무시한"}, {"day": "DAY 09", "en": "application", "ko": "n. 적용, 신청"}, {"day": "DAY 09", "en": "vote", "ko": "n. 투표 v. 투표하다"}, {"day": "DAY 09", "en": "spread", "ko": "n. 퍼짐, 확산 v. 퍼지다, 펼치다"}, {"day": "DAY 09", "en": "impact", "ko": "n. 충격, 영향 v. 충격[영향]을 주다"}, {"day": "DAY 09", "en": "cooperate", "ko": "v. 협력하다"}, {"day": "DAY 09", "en": "emit", "ko": "v. (빛·열·소리 등을) 방출하다"}, {"day": "DAY 09", "en": "request", "ko": "n. 요청 v. 요청하다"}, {"day": "DAY 09", "en": "guarantee", "ko": "v. 보증하다 n. 보증"}, {"day": "DAY 09", "en": "resist", "ko": "v. 저항하다"}, {"day": "DAY 09", "en": "fulfill", "ko": "v. 달성하다, 이행하다, 실현하다"}, {"day": "DAY 09", "en": "stink", "ko": "v. 역겹다, 악취를 풍기다 n. 악취"}, {"day": "DAY 09", "en": "grant", "ko": "v. 승인하다, 수여하다"}, {"day": "DAY 09", "en": "rely", "ko": "v. 의지하다, 믿다"}, {"day": "DAY 09", "en": "permanent", "ko": "a. 영원한, 영구적인"}, {"day": "DAY 09", "en": "emergency", "ko": "n. 비상 사태"}, {"day": "DAY 09", "en": "rid", "ko": "v. 제거하다"}, {"day": "DAY 09", "en": "theme", "ko": "n. 주제, 화제, 논제"}, {"day": "DAY 10", "en": "hesitate", "ko": "v. 주저하다, 망설이다"}, {"day": "DAY 10", "en": "location", "ko": "n. 장소, 위치"}, {"day": "DAY 10", "en": "restrict", "ko": "v. 제한하다, 한정하다"}, {"day": "DAY 10", "en": "organism", "ko": "n. 유기체, 생물, 생명체"}, {"day": "DAY 10", "en": "resolve", "ko": "v. 결심하다, 해결하다, 분해하다"}, {"day": "DAY 10", "en": "offer", "ko": "v. 제공하다, 제안하다"}, {"day": "DAY 10", "en": "distribute", "ko": "v. 분배하다, 분포시키다"}, {"day": "DAY 10", "en": "rainforest", "ko": "n. (열대) 우림"}, {"day": "DAY 10", "en": "circumstance", "ko": "n. 상황, 환경"}, {"day": "DAY 10", "en": "interpret", "ko": "v. 해석하다, 통역하다"}, {"day": "DAY 10", "en": "suitable", "ko": "a. 적절한, 적합한"}, {"day": "DAY 10", "en": "curve", "ko": "n. 곡선(길), 속임수"}, {"day": "DAY 10", "en": "annoy", "ko": "v. 괴롭히다, 귀찮게 하다"}, {"day": "DAY 10", "en": "frighten", "ko": "v. 겁먹게 하다"}, {"day": "DAY 10", "en": "estimate", "ko": "n. 견적, 평가 v. 평가하다"}, {"day": "DAY 10", "en": "refuse", "ko": "v. 거절하다"}, {"day": "DAY 10", "en": "adventure", "ko": "n. 모험 v. 위험에 빠뜨리다"}, {"day": "DAY 10", "en": "entrance", "ko": "n. 입장, 입구, 입학"}, {"day": "DAY 10", "en": "persuade", "ko": "v. 설득하다"}, {"day": "DAY 10", "en": "perceive", "ko": "v. 인지하다, 인식하다"}, {"day": "DAY 10", "en": "recite", "ko": "v. 암송하다"}, {"day": "DAY 10", "en": "gather", "ko": "v. 모으다"}, {"day": "DAY 10", "en": "cabin", "ko": "n. 오두막집, 객실, 선실"}, {"day": "DAY 10", "en": "gear", "ko": "n. 장비, 기어 v. 맞게 조정하다"}, {"day": "DAY 10", "en": "ray", "ko": "n. 광선"}, {"day": "DAY 10", "en": "release", "ko": "v. 놓아주다, 방출하다, 발표하다 n. 석방, 발표"}, {"day": "DAY 10", "en": "rank", "ko": "n. 등급, 지위 v. 매기다, (등급을) 차지하다"}, {"day": "DAY 10", "en": "symphony", "ko": "n. 교향곡, (소리의) 조화"}, {"day": "DAY 10", "en": "envy", "ko": "n. 부러움 v. 부러워하다"}, {"day": "DAY 10", "en": "corporate", "ko": "a. 회사의, 법인의"}, {"day": "DAY 10", "en": "alternative", "ko": "n. 대안 a. 대안의"}, {"day": "DAY 10", "en": "retire", "ko": "v. 은퇴하다"}, {"day": "DAY 10", "en": "appeal", "ko": "v. 호소하다, 항의하다, 관심을 끌다 n. 호소, 항의"}, {"day": "DAY 10", "en": "identical", "ko": "a. 동일한, 일란성의"}, {"day": "DAY 10", "en": "investment", "ko": "n. 투자"}, {"day": "DAY 10", "en": "autograph", "ko": "n. 서명 v. 서명하다"}, {"day": "DAY 10", "en": "slave", "ko": "n. 노예"}, {"day": "DAY 10", "en": "harm", "ko": "n. 손해, 손상 v. 해치다"}, {"day": "DAY 10", "en": "authority", "ko": "n. 권위, 당국"}, {"day": "DAY 10", "en": "innocence", "ko": "n. 결백, 무죄, 순진"}];
+  const DEFAULT_WORDS = ALL_WM_WORDS;
+
+  const KEY_TITLE = 'vocab_title_wm1_10';
+  const KEY_WORDS = 'vocab_words_wm1_10';
+
+  function loadStoredWords() {
+    try {
+      const raw = localStorage.getItem(KEY_WORDS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return DEFAULT_WORDS.slice();
+  }
+
+  function loadStoredTitle() {
+    try {
+      const t = localStorage.getItem(KEY_TITLE);
+      if (t && t.trim()) return t.trim();
+    } catch (e) {}
+    return DEFAULT_TITLE;
+  }
+
+  let deckTitle = loadStoredTitle();
+  let words = loadStoredWords();
+
+  // Session-only study state (safe for view-only links)
+  let unknownSet = new Set();
+  let onlyUnknown = false;
+  let cardOrder = words.map((_, i) => i);
+  let cardPos = 0;
+  let hideAllKo = false;
+  let currentDay = 'ALL';
+  const dayBarEl = document.getElementById('dayBar');
+  const DAYS = ['ALL', 'DAY 01', 'DAY 02', 'DAY 03', 'DAY 04', 'DAY 05', 'DAY 06', 'DAY 07', 'DAY 08', 'DAY 09', 'DAY 10'];
+
+  function selectDay(day) {
+    currentDay = day;
+    words = (day === 'ALL') ? ALL_WM_WORDS.slice() : ALL_WM_WORDS.filter(w => w.day === day);
+    unknownSet.clear();
+    onlyUnknown = false;
+    filterUnknownBtn.classList.remove('active');
+    cardOrder = words.map((_, i) => i);
+    cardPos = 0;
+    quizPool = [];
+    renderDayBar();
+    updateHeader();
+    renderCard();
+    renderList();
+    if (document.getElementById('panel-quiz').classList.contains('active')) {
+      startQuiz(false);
+    }
+  }
+
+  function renderDayBar() {
+    if (!dayBarEl) return;
+    dayBarEl.textContent = '';
+    DAYS.forEach(d => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-btn' + (currentDay === d ? ' active' : '');
+      btn.textContent = d === 'ALL' ? '전체 (' + ALL_WM_WORDS.length + ')' : d;
+      btn.addEventListener('click', () => selectDay(d));
+      dayBarEl.appendChild(btn);
+    });
+  }
+  let listOpen = false;
+
+  // Quiz state
+  let quizPool = [];
+  let quizIdx = 0;
+  let quizScore = 0;
+  let quizWrong = [];
+  let quizAnswered = false;
+  let quizModeOnlyUnknown = false;
+  let quizLimit = 0; // 0 = all
+
+  // DOM refs
+  const deckTitleEl = document.getElementById('deckTitle');
+  const wordBadgeEl = document.getElementById('wordBadge');
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+
+  const flashcardEl = document.getElementById('flashcard');
+  const cardEnEl = document.getElementById('cardEn');
+  const cardEnSubEl = document.getElementById('cardEnSub');
+  const cardKoEl = document.getElementById('cardKo');
+  const cardCounterEl = document.getElementById('cardCounter');
+  const cardProgressEl = document.getElementById('cardProgress');
+  const filterUnknownBtn = document.getElementById('filterUnknownBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const speakBtn = document.getElementById('speakBtn');
+  const cardArea = document.getElementById('cardArea');
+  const cardDoneBox = document.getElementById('cardDoneBox');
+  const cardDoneTitle = document.getElementById('cardDoneTitle');
+  const cardDoneSub = document.getElementById('cardDoneSub');
+
+  const wordListItems = document.getElementById('wordListItems');
+  const toggleListBtn = document.getElementById('toggleListBtn');
+  const hideKoBtn = document.getElementById('hideKoBtn');
+
+  const quizAllBtn = document.getElementById('quizAllBtn');
+  const quizUnknownBtn = document.getElementById('quizUnknownBtn');
+  const quizCounterEl = document.getElementById('quizCounter');
+  const quizStage = document.getElementById('quizStage');
+  const quizResult = document.getElementById('quizResult');
+  const quizWordEl = document.getElementById('quizWord');
+  const quizOptionsEl = document.getElementById('quizOptions');
+  const quizNextBtn = document.getElementById('quizNextBtn');
+  const quizScoreText = document.getElementById('quizScoreText');
+  const quizWrongSection = document.getElementById('quizWrongSection');
+  const quizWrongList = document.getElementById('quizWrongList');
+  const retryWrongBtn = document.getElementById('retryWrongBtn');
+  const retryAllBtn = document.getElementById('retryAllBtn');
+
+  const titleInput = document.getElementById('titleInput');
+  const wordsInput = document.getElementById('wordsInput');
+  const parsePreview = document.getElementById('parsePreview');
+  const saveToast = document.getElementById('saveToast');
+
+
+
+  function switchTab(name) {
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    if (name === 'quiz' && quizPool.length === 0) {
+      startQuiz(false);
+    }
+    if (name === 'edit') {
+      syncEditorInputs();
+    }
+  }
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function updateHeader() {
+    deckTitleEl.textContent = deckTitle;
+    wordBadgeEl.textContent = words.length + '단어';
+    filterUnknownBtn.textContent = '모르는 단어만 (' + unknownSet.size + ')';
+    quizUnknownBtn.textContent = '모르는 단어만 (' + unknownSet.size + ')';
+  }
+
+  function getActiveOrder() {
+    if (!onlyUnknown) return cardOrder;
+    return cardOrder.filter(idx => unknownSet.has(idx));
+  }
+
+  function renderCard() {
+    updateHeader();
+    const active = getActiveOrder();
+    if (active.length === 0) {
+      cardArea.style.display = 'none';
+      cardDoneBox.style.display = 'flex';
+      cardDoneTitle.textContent = onlyUnknown ? '모르는 단어를 다 복습했어요!' : '단어가 비어 있어요';
+      cardDoneSub.textContent = onlyUnknown ? '전체 단어로 돌아가거나 4지선다 테스트를 풀어 보세요.' : '단어 입력 탭에서 단어를 붙여넣어 주세요.';
+      cardCounterEl.textContent = '0 / 0';
+      cardProgressEl.style.width = '0%';
+      return;
+    }
+
+    if (cardPos >= active.length) {
+      cardArea.style.display = 'none';
+      cardDoneBox.style.display = 'flex';
+      cardDoneTitle.textContent = '한 바퀴 다 외웠어요!';
+      cardDoneSub.textContent = unknownSet.size > 0
+        ? '다시 볼 단어 ' + unknownSet.size + '개만 골라서 한 번 더 볼 수 있어요.'
+        : '이제 4지선다 테스트로 확인해 볼까요?';
+      cardCounterEl.textContent = active.length + ' / ' + active.length;
+      cardProgressEl.style.width = '100%';
+      return;
+    }
+
+    cardArea.style.display = 'block';
+    cardDoneBox.style.display = 'none';
+    flashcardEl.classList.remove('flipped');
+
+    const item = words[active[cardPos]];
+    cardEnEl.textContent = item.en;
+    cardEnSubEl.textContent = item.en;
+    cardKoEl.textContent = item.ko;
+
+    cardCounterEl.textContent = (cardPos + 1) + ' / ' + active.length;
+    cardProgressEl.style.width = Math.round(((cardPos + 1) / active.length) * 100) + '%';
+  }
+
+  let currentAudio = null;
+  function cleanEnglishForSpeech(text) {
+    return String(text || '')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/[~～]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function speakWithBrowserTTS(cleaned) {
+    if (!('speechSynthesis' in window) || !cleaned) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cleaned);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function speakWord(text) {
+    const cleaned = cleanEnglishForSpeech(text);
+    if (!cleaned) return;
+    if (currentAudio) {
+      try { currentAudio.pause(); } catch (_) {}
+      currentAudio = null;
+    }
+    const ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + encodeURIComponent(cleaned);
+    const audio = new Audio(ttsUrl);
+    currentAudio = audio;
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      if (!cleaned.includes(' ')) {
+        const yUrl = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(cleaned) + '&type=2';
+        const yAudio = new Audio(yUrl);
+        currentAudio = yAudio;
+        yAudio.onerror = () => speakWithBrowserTTS(cleaned);
+        const p2 = yAudio.play();
+        if (p2 && typeof p2.catch === 'function') p2.catch(() => speakWithBrowserTTS(cleaned));
+      } else {
+        speakWithBrowserTTS(cleaned);
+      }
+    };
+    audio.onerror = fallback;
+    try {
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(fallback);
+      }
+    } catch (_) {
+      fallback();
+    }
+  }
+
+  function renderList() {
+    wordListItems.textContent = '';
+    const canSpeak = true;
+    words.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+
+      const left = document.createElement('div');
+      left.className = 'list-item-left';
+
+      const en = document.createElement('span');
+      en.className = 'list-item-en';
+      en.textContent = item.en;
+      left.appendChild(en);
+
+      if (canSpeak) {
+        const spk = document.createElement('button');
+        spk.type = 'button';
+        spk.className = 'list-speak-btn';
+        spk.textContent = '🔊';
+        spk.setAttribute('aria-label', item.en + ' 발음 듣기');
+        spk.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakWord(item.en);
+        });
+        left.appendChild(spk);
+      }
+
+      const ko = document.createElement('span');
+      ko.className = 'list-item-ko' + (hideAllKo ? ' hidden-ko' : '');
+      ko.textContent = item.ko;
+      ko.addEventListener('click', () => {
+        if (ko.classList.contains('hidden-ko')) {
+          ko.classList.remove('hidden-ko');
+        }
+      });
+
+      row.appendChild(left);
+      row.appendChild(ko);
+      wordListItems.appendChild(row);
+    });
+  }
+
+  flashcardEl.addEventListener('click', () => {
+    flashcardEl.classList.toggle('flipped');
+  });
+
+  speakBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const active = getActiveOrder();
+    if (cardPos >= active.length) return;
+    speakWord(words[active[cardPos]].en);
+  });
+
+  document.getElementById('againBtn').addEventListener('click', () => {
+    const active = getActiveOrder();
+    if (cardPos < active.length) {
+      unknownSet.add(active[cardPos]);
+      cardPos++;
+      renderCard();
+    }
+  });
+
+  document.getElementById('knowBtn').addEventListener('click', () => {
+    const active = getActiveOrder();
+    if (cardPos < active.length) {
+      unknownSet.delete(active[cardPos]);
+      if (!onlyUnknown) cardPos++;
+      renderCard();
+    }
+  });
+
+  document.getElementById('prevCardBtn').addEventListener('click', () => {
+    if (cardPos > 0) {
+      cardPos--;
+      renderCard();
+    }
+  });
+
+  document.getElementById('nextCardBtn').addEventListener('click', () => {
+    const active = getActiveOrder();
+    if (cardPos < active.length - 1) {
+      cardPos++;
+      renderCard();
+    }
+  });
+
+  shuffleBtn.addEventListener('click', () => {
+    for (let i = cardOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cardOrder[i], cardOrder[j]] = [cardOrder[j], cardOrder[i]];
+    }
+    cardPos = 0;
+    renderCard();
+  });
+
+  filterUnknownBtn.addEventListener('click', () => {
+    onlyUnknown = !onlyUnknown;
+    filterUnknownBtn.classList.toggle('active', onlyUnknown);
+    cardPos = 0;
+    renderCard();
+  });
+
+  document.getElementById('restartCardsBtn').addEventListener('click', () => {
+    if (onlyUnknown && unknownSet.size === 0) {
+      onlyUnknown = false;
+      filterUnknownBtn.classList.remove('active');
+    }
+    cardPos = 0;
+    renderCard();
+  });
+
+  document.getElementById('goQuizFromDoneBtn').addEventListener('click', () => {
+    switchTab('quiz');
+    startQuiz(false);
+  });
+
+  toggleListBtn.addEventListener('click', (e) => {
+    if (e.target === hideKoBtn) return;
+    listOpen = !listOpen;
+    wordListItems.classList.toggle('open', listOpen);
+  });
+
+  hideKoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideAllKo = !hideAllKo;
+    hideKoBtn.classList.toggle('active', hideAllKo);
+    hideKoBtn.textContent = hideAllKo ? '뜻 보이기' : '뜻 가리기';
+    if (!listOpen) {
+      listOpen = true;
+      wordListItems.classList.add('open');
+    }
+    renderList();
+  });
+
+  // Quiz logic
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz(customList) {
+    quizWrong = [];
+    quizScore = 0;
+    quizIdx = 0;
+
+    if (Array.isArray(customList)) {
+      quizPool = shuffleArr(customList);
+    } else if (quizModeOnlyUnknown && unknownSet.size > 0) {
+      const shuffled = shuffleArr(Array.from(unknownSet));
+      quizPool = quizLimit > 0 ? shuffled.slice(0, quizLimit) : shuffled;
+    } else {
+      quizModeOnlyUnknown = false;
+      quizAllBtn.classList.add('active');
+      quizUnknownBtn.classList.remove('active');
+      const shuffled = shuffleArr(words.map((_, i) => i));
+      quizPool = quizLimit > 0 ? shuffled.slice(0, quizLimit) : shuffled;
+    }
+
+    quizStage.style.display = 'flex';
+    quizResult.style.display = 'none';
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    if (quizIdx >= quizPool.length) {
+      showQuizResult();
+      return;
+    }
+
+    quizAnswered = false;
+    quizNextBtn.style.display = 'none';
+    quizCounterEl.textContent = (quizIdx + 1) + ' / ' + quizPool.length;
+
+    const targetIdx = quizPool[quizIdx];
+    const target = words[targetIdx];
+    quizWordEl.textContent = target.en;
+
+    const others = shuffleArr(words.map((_, i) => i).filter(i => i !== targetIdx)).slice(0, 3);
+    const choiceIndices = shuffleArr([targetIdx, ...others]);
+
+    quizOptionsEl.textContent = '';
+    choiceIndices.forEach(cIdx => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt';
+      btn.textContent = words[cIdx].ko;
+      btn.addEventListener('click', () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+
+        const allBtns = quizOptionsEl.querySelectorAll('.quiz-opt');
+        allBtns.forEach((b, pos) => {
+          const bIdx = choiceIndices[pos];
+          if (bIdx === targetIdx) b.classList.add('correct');
+        });
+
+        if (cIdx === targetIdx) {
+          quizScore++;
+        } else {
+          btn.classList.add('wrong');
+          quizWrong.push(targetIdx);
+        }
+
+        quizNextBtn.textContent = (quizIdx + 1 >= quizPool.length) ? '결과 보기 →' : '다음 문제 →';
+        quizNextBtn.style.display = 'inline-flex';
+      });
+      quizOptionsEl.appendChild(btn);
+    });
+  }
+
+  function showQuizResult() {
+    quizStage.style.display = 'none';
+    quizResult.style.display = 'flex';
+    quizScoreText.textContent = quizScore + ' / ' + quizPool.length;
+
+    quizWrongList.textContent = '';
+    if (quizWrong.length > 0) {
+      quizWrongSection.style.display = 'block';
+      retryWrongBtn.style.display = 'inline-flex';
+      quizWrong.forEach(idx => {
+        const row = document.createElement('div');
+        row.className = 'wrong-row';
+        const en = document.createElement('strong');
+        en.textContent = words[idx].en;
+        const ko = document.createElement('span');
+        ko.textContent = words[idx].ko;
+        row.appendChild(en);
+        row.appendChild(ko);
+        quizWrongList.appendChild(row);
+      });
+    } else {
+      quizWrongSection.style.display = 'none';
+      retryWrongBtn.style.display = 'none';
+    }
+  }
+
+  quizNextBtn.addEventListener('click', () => {
+    quizIdx++;
+    renderQuizQuestion();
+  });
+
+  quizAllBtn.addEventListener('click', () => {
+    quizModeOnlyUnknown = false;
+    quizAllBtn.classList.add('active');
+    quizUnknownBtn.classList.remove('active');
+    startQuiz(false);
+  });
+
+  quizUnknownBtn.addEventListener('click', () => {
+    if (unknownSet.size === 0) return;
+    quizModeOnlyUnknown = true;
+    quizUnknownBtn.classList.add('active');
+    quizAllBtn.classList.remove('active');
+    startQuiz(false);
+  });
+
+  retryWrongBtn.addEventListener('click', () => startQuiz(quizWrong));
+  retryAllBtn.addEventListener('click', () => startQuiz(false));
+
+  document.querySelectorAll('.quiz-limit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      quizLimit = Number(btn.dataset.limit) || 0;
+      document.querySelectorAll('.quiz-limit-btn').forEach(b => b.classList.toggle('active', b === btn));
+      startQuiz(false);
+    });
+  });
+
+  // Parser for pasted words
+  function parseWordLines(text) {
+    const lines = text.split(/\r?\n/);
+    const result = [];
+    for (let raw of lines) {
+      let line = raw.trim();
+      if (!line) continue;
+      // Strip leading numbering like "1. " or "12) "
+      line = line.replace(/^\d+[\.\)]\s*/, '').trim();
+      if (!line) continue;
+
+      let en = '';
+      let ko = '';
+
+      if (line.includes('\t')) {
+        const parts = line.split('\t').map(s => s.trim()).filter(Boolean);
+        en = parts[0] || '';
+        ko = parts.slice(1).join(' ');
+      } else {
+        const sepMatch = line.match(/^(.+?)\s*(?:-|:|–|—|=|\/|,)\s+(.+)$/);
+        if (sepMatch) {
+          en = sepMatch[1].trim();
+          ko = sepMatch[2].trim();
+        } else {
+          // Split at first Hangul or ~ + Hangul
+          const koStart = line.search(/[~\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/);
+          if (koStart > 0) {
+            en = line.slice(0, koStart).trim();
+            ko = line.slice(koStart).trim();
+          } else {
+            const firstSpace = line.indexOf(' ');
+            if (firstSpace > 0) {
+              en = line.slice(0, firstSpace).trim();
+              ko = line.slice(firstSpace + 1).trim();
+            }
+          }
+        }
+      }
+
+      if (en && ko) {
+        result.push({ en, ko });
+      }
+    }
+    return result;
+  }
+
+  function updateParsePreview() {
+    const parsed = parseWordLines(wordsInput.value);
+    parsePreview.textContent = '';
+    const countLine = document.createElement('div');
+    countLine.textContent = '인식된 단어: ' + parsed.length + '개';
+    countLine.style.fontWeight = '700';
+    parsePreview.appendChild(countLine);
+
+    parsed.slice(0, 3).forEach(item => {
+      const sample = document.createElement('div');
+      sample.textContent = '• ' + item.en + ' → ' + item.ko;
+      parsePreview.appendChild(sample);
+    });
+  }
+
+  function syncEditorInputs() {
+    titleInput.value = deckTitle;
+    wordsInput.value = words.map(w => w.en + '\t' + w.ko).join('\n');
+    updateParsePreview();
+    saveToast.classList.remove('show');
+  }
+
+  wordsInput.addEventListener('input', () => {
+    updateParsePreview();
+    saveToast.classList.remove('show');
+  });
+
+  document.getElementById('clearInputBtn').addEventListener('click', () => {
+    wordsInput.value = '';
+    updateParsePreview();
+    wordsInput.focus();
+  });
+
+  document.getElementById('saveWordsBtn').addEventListener('click', () => {
+    const parsed = parseWordLines(wordsInput.value);
+    if (parsed.length === 0) {
+      parsePreview.textContent = '단어와 뜻을 한 줄에 하나씩 입력해 주세요 (예: apple 사과)';
+      return;
+    }
+
+    const newTitle = titleInput.value.trim() || DEFAULT_TITLE;
+    deckTitle = newTitle;
+    words = parsed;
+
+    try {
+      localStorage.setItem(KEY_TITLE, deckTitle);
+      localStorage.setItem(KEY_WORDS, JSON.stringify(words));
+    } catch (e) {}
+
+    unknownSet.clear();
+    onlyUnknown = false;
+    filterUnknownBtn.classList.remove('active');
+    cardOrder = words.map((_, i) => i);
+    cardPos = 0;
+    quizPool = [];
+
+    renderCard();
+    renderList();
+
+    saveToast.textContent = parsed.length + '개 단어를 저장했어요!';
+    saveToast.classList.add('show');
+    setTimeout(() => switchTab('cards'), 550);
+  });
+
+  // Initial render (does NOT write to localStorage)
+  renderDayBar();
+  updateHeader();
+  renderCard();
+  renderList();
+})();
+</script>
+</body>
+</html>
