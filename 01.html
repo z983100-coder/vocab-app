@@ -2,6 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>영단어 암기장</title>
 <style>
@@ -790,9 +791,7 @@ attribute ~의 탓으로 돌리다
   const parsePreview = document.getElementById('parsePreview');
   const saveToast = document.getElementById('saveToast');
 
-  if (!('speechSynthesis' in window)) {
-    speakBtn.style.display = 'none';
-  }
+
 
   function switchTab(name) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -859,18 +858,65 @@ attribute ~의 탓으로 돌리다
     cardProgressEl.style.width = Math.round(((cardPos + 1) / active.length) * 100) + '%';
   }
 
+  let currentAudio = null;
+  function cleanEnglishForSpeech(text) {
+    return String(text || '')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/[~～]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function speakWithBrowserTTS(cleaned) {
+    if (!('speechSynthesis' in window) || !cleaned) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cleaned);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
   function speakWord(text) {
-    if (!('speechSynthesis' in window) || !text) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
+    const cleaned = cleanEnglishForSpeech(text);
+    if (!cleaned) return;
+    if (currentAudio) {
+      try { currentAudio.pause(); } catch (_) {}
+      currentAudio = null;
+    }
+    const ttsUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + encodeURIComponent(cleaned);
+    const audio = new Audio(ttsUrl);
+    currentAudio = audio;
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      if (!cleaned.includes(' ')) {
+        const yUrl = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(cleaned) + '&type=2';
+        const yAudio = new Audio(yUrl);
+        currentAudio = yAudio;
+        yAudio.onerror = () => speakWithBrowserTTS(cleaned);
+        const p2 = yAudio.play();
+        if (p2 && typeof p2.catch === 'function') p2.catch(() => speakWithBrowserTTS(cleaned));
+      } else {
+        speakWithBrowserTTS(cleaned);
+      }
+    };
+    audio.onerror = fallback;
+    try {
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(fallback);
+      }
+    } catch (_) {
+      fallback();
+    }
   }
 
   function renderList() {
     wordListItems.textContent = '';
-    const canSpeak = 'speechSynthesis' in window;
+    const canSpeak = true;
     words.forEach(item => {
       const row = document.createElement('div');
       row.className = 'list-item';
