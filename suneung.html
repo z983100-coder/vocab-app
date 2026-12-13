@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>수능특강 영어독해연습 영단어 암기장</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --border: #E5DDD0;
+    --text: #1E242B;
+    --text-muted: #66707D;
+    --accent: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --shadow: 0 8px 24px rgba(30, 36, 43, 0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141619;
+      --surface: #1E2228;
+      --border: #323842;
+      --text: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+                 "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  }
+  main { width: 100%; max-width: 480px; }
+  .badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+    word-break: keep-all;
+  }
+  .sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 24px;
+    word-break: keep-all;
+  }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  a.card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 20px 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  a.card:active { transform: scale(0.985); border-color: var(--accent); }
+  .label { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .meta { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+  .arrow { font-size: 22px; color: var(--accent); flex: none; }
+  footer {
+    margin-top: 28px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-align: center;
+    word-break: keep-all;
+  }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">EBS 수능특강 영어독해연습</span>
+  <h1>수능특강 영어독해연습<br>영단어 암기장</h1>
+  <p class="sub">강을 선택하면 플래시카드·단어 목록·퀴즈로 바로 암기할 수 있습니다.</p>
+  <ul>
+    <li>
+      <a class="card" href="./01.html">
+        <span>
+          <span class="label">01강</span>
+          <span class="meta">130단어</span>
+        </span>
+        <span class="arrow">›</span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="./02.html">
+        <span>
+          <span class="label">02강</span>
+          <span class="meta">132단어</span>
+        </span>
+        <span class="arrow">›</span>
+      </a>
+    </li>
+  </ul>
+  <footer>휴대폰 브라우저에서 열면 홈 화면에 추가해 앱처럼 쓸 수 있어요.</footer>
+</main>
+</body>
+</html>
