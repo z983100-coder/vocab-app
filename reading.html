@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+<title>고3 수능 독해 3단계 훈련</title>
+<style>
+  :root{
+    --bg:#F4F1EA; --paper:#FFFDF7; --paper-2:#FAF6EE;
+    --ink:#1B2027; --ink-2:#4A5260; --muted:#7A8290;
+    --line:#E3DCCF; --line-2:#EFE9DE;
+    --navy:#2A4A6E; --navy-soft:#EAF1F8;
+    --amber:#8A5A00; --amber-soft:#FDF3DE;
+    --green:#166534; --green-soft:#E9F7EE;
+    --red:#9C2B2B; --red-soft:#FBECEC;
+    --radius:18px;
+    --shadow:0 6px 20px rgba(27,32,39,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111418; --paper:#1A1E24; --paper-2:#20252C;
+      --ink:#EEF1F5; --ink-2:#C3CAD3; --muted:#939CAA;
+      --line:#2C333D; --line-2:#262C34;
+      --navy:#8FB6DE; --navy-soft:rgba(143,182,222,.13);
+      --amber:#E3B569; --amber-soft:rgba(227,181,105,.12);
+      --green:#6FD08C; --green-soft:rgba(111,208,140,.12);
+      --red:#E88B8B; --red-soft:rgba(232,139,139,.12);
+      --shadow:0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+    font-size:15.5px;line-height:1.6;min-height:100dvh;
+    padding:0 14px calc(48px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:680px;margin:0 auto}
+  .serif,.passage,.en-sent,.q-material p{font-family:Georgia,"Times New Roman",serif}
+
+  header.top{padding:20px 4px 8px}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:23px;line-height:1.3;margin:6px 0 4px;letter-spacing:-.01em}
+  header .sub{font-size:12.8px;color:var(--muted);margin:0 0 14px;line-height:1.55}
+  .bar{height:6px;background:var(--line-2);border-radius:99px;overflow:hidden}
+  .bar>span{display:block;height:100%;width:0;background:var(--navy);border-radius:99px;transition:width .35s ease}
+  .pmeta{display:flex;justify-content:space-between;gap:10px;font-size:12.3px;color:var(--muted);margin-top:7px;font-weight:600}
+  .pmeta b{color:var(--ink-2)}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--paper-2);border:1px solid var(--line);padding:5px;border-radius:16px;position:sticky;top:6px;z-index:30;box-shadow:var(--shadow)}
+  .tab{border:0;background:transparent;font-family:inherit;cursor:pointer;padding:8px 6px;border-radius:11px;display:grid;gap:1px;color:var(--muted);transition:background .15s,color .15s}
+  .tab b{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+  .tab i{font-style:normal;font-size:11px;font-variant-numeric:tabular-nums}
+  .tab.active{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .tab.active i{color:var(--navy)}
+
+  .sheet{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 15px 18px;margin-top:14px;box-shadow:var(--shadow)}
+  .sheet-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kind{font-size:11px;font-weight:700;color:var(--navy);background:var(--navy-soft);border-radius:999px;padding:3px 9px}
+  .kicker{font-size:11.5px;color:var(--muted);font-weight:600}
+  .sheet h2{font-size:18px;margin:8px 0 12px;letter-spacing:-.015em;line-height:1.35}
+  .words{background:var(--paper-2);border:1px dashed var(--line);border-radius:14px;padding:10px 11px;margin-bottom:14px}
+  .words-head{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:7px;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+  .words-head em{font-style:normal;font-weight:500;font-size:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 10px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:13px;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.3}
+  .chip .c-ko{display:none;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-style:normal;font-size:12px;color:var(--navy);font-weight:600}
+  .chip.open{background:var(--navy-soft);border-color:var(--navy);color:var(--navy)}
+  .chip.open .c-ko{display:inline}
+  .passage{font-size:16.5px;line-height:1.95;color:var(--ink)}
+  .passage p{margin:0 0 11px}
+  .passage p:last-child{margin-bottom:0}
+  .blank{display:inline-block;min-width:76px;border-bottom:1.5px solid var(--ink);margin:0 3px;vertical-align:baseline}
+  .ul{text-decoration:underline;text-decoration-thickness:1.4px;text-underline-offset:3px;text-decoration-color:var(--navy);background:linear-gradient(transparent 63%,var(--navy-soft) 63%)}
+
+  .step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px 15px 17px;margin-top:14px;box-shadow:var(--shadow)}
+  .step-head{display:flex;gap:10px;align-items:flex-start}
+  .step-no{width:26px;height:26px;flex:none;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+  .step-head h3{margin:0;font-size:16px;letter-spacing:-.01em;line-height:1.4}
+  .step-head p{margin:2px 0 0;font-size:12.4px;color:var(--muted);line-height:1.45}
+  .chipstate{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .chipstate.done{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+
+  .hint{margin:12px 0 0}
+  .hint-btn{width:100%;text-align:left;border:1px solid transparent;background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:9px 12px;font-size:12.8px;font-weight:700;cursor:pointer;font-family:inherit}
+  .hint-body{margin-top:7px;border-left:3px solid var(--amber);background:var(--amber-soft);border-radius:0 12px 12px 0;padding:10px 12px;font-size:13.2px;color:var(--ink-2);line-height:1.65}
+
+  .sent{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+  .sent-label{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+  .sent-label:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--navy)}
+  .en-sent{font-size:16px;line-height:1.85;margin:8px 0 10px}
+  textarea.attempt{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.7;padding:9px 11px;resize:vertical;min-height:54px;display:block}
+  textarea.attempt::placeholder{color:var(--muted);font-style:italic;font-size:13.5px}
+  textarea.attempt:focus{outline:none;border-color:var(--navy)}
+  .reveal-btn{margin-top:8px;width:100%;border:1px solid var(--navy);background:var(--navy-soft);color:var(--navy);font-weight:700;font-size:13.2px;padding:10px;border-radius:12px;cursor:pointer;font-family:inherit;line-height:1.4}
+  .reveal-done{margin-top:8px;font-size:12px;font-weight:700;color:var(--green);display:flex;align-items:center;gap:5px}
+  .block-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin:14px 0 6px}
+
+  .chunks{list-style:none;margin:0;padding:0;display:grid}
+  .chunks li{padding:6px 0 6px 11px;border-left:2px solid var(--line-2);display:grid;gap:1px}
+  .chunks li+li{margin-top:2px}
+  .chunks .c-en{font-family:Georgia,"Times New Roman",serif;font-size:14.5px;color:var(--ink);line-height:1.45}
+  .chunks .c-ko{font-size:12.8px;color:var(--muted);line-height:1.45}
+  .struct{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .struct li{display:flex;gap:8px;align-items:flex-start;font-size:13.2px;color:var(--ink-2);line-height:1.55}
+  .tag{flex:none;min-width:30px;text-align:center;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--line-2);color:var(--ink-2);margin-top:2px;white-space:nowrap;letter-spacing:.02em}
+  .tag.S{background:var(--navy-soft);color:var(--navy)}
+  .tag.V{background:var(--green-soft);color:var(--green)}
+  .tag.O{background:var(--amber-soft);color:var(--amber)}
+  .tag.포인트{background:var(--red-soft);color:var(--red)}
+  .literal{margin-top:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .literal span{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+  .literal p{margin:4px 0 0;font-size:13.6px;line-height:1.7;color:var(--ink)}
+
+  .flow{display:grid;gap:8px}
+  .flow-row{display:flex;gap:9px;align-items:flex-start}
+  .flow-tag{flex:none;font-size:10.5px;font-weight:700;color:var(--navy);background:var(--navy-soft);border-radius:7px;padding:3px 7px;margin-top:2px;white-space:nowrap}
+  .flow-row p{margin:0;font-size:13.4px;line-height:1.62;color:var(--ink-2)}
+  .thesis{margin-top:12px;border-left:3px solid var(--navy);background:var(--navy-soft);border-radius:0 12px 12px 0;padding:11px 13px;font-size:13.4px;line-height:1.65;color:var(--ink-2)}
+  .thesis b{color:var(--navy)}
+
+  .check{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--paper-2)}
+  .check-q{font-size:13.8px;font-weight:600;margin:0 0 9px;line-height:1.55;color:var(--ink)}
+  .ox{display:flex;gap:8px}
+  .ox button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-family:inherit;font-size:15px;font-weight:700;color:var(--ink-2);cursor:pointer}
+  .pick{display:grid;gap:6px}
+  .pick button{text-align:left;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--paper);font-family:inherit;font-size:13.2px;color:var(--ink-2);cursor:pointer;line-height:1.5}
+  .sel-ok{border-color:var(--green)!important;background:var(--green-soft)!important;color:var(--green)!important}
+  .sel-no{border-color:var(--red)!important;background:var(--red-soft)!important;color:var(--red)!important}
+  .check-why{margin-top:9px;font-size:12.8px;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 11px;line-height:1.6}
+  .check-why b{color:var(--green)}
+  .check-why.miss b{color:var(--red)}
+
+  .q{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .q-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .q-no{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  .q-type{font-size:10.5px;font-weight:700;color:var(--navy);background:var(--navy-soft);border-radius:999px;padding:3px 9px}
+  .q-stem{font-size:14.2px;font-weight:600;margin:9px 0 10px;line-height:1.6;color:var(--ink)}
+  .q-material{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 8px}
+  .q-mat-label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-bottom:5px}
+  .q-material p{margin:0 0 8px;font-size:14.2px;line-height:1.8}
+  .q-material p:last-child{margin-bottom:0}
+  .choices{display:grid;gap:7px}
+  .choice{display:flex;gap:9px;align-items:flex-start;text-align:left;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-family:inherit;font-size:13.8px;line-height:1.55;color:var(--ink);cursor:pointer}
+  .choice .num{flex:none;font-weight:700;color:var(--muted);font-size:13px}
+  .choice.ok{border-color:var(--green);background:var(--green-soft)}
+  .choice.ok .num{color:var(--green)}
+  .choice.ng{border-color:var(--red);background:var(--red-soft)}
+  .choice.ng .num{color:var(--red)}
+  .choice.dim{opacity:.55}
+  .choice[disabled]{cursor:default}
+  .result{margin-top:11px;border-radius:14px;padding:12px;border:1px solid var(--line);background:var(--paper-2)}
+  .result.ok{border-color:var(--green);background:var(--green-soft)}
+  .result.ng{border-color:var(--red);background:var(--red-soft)}
+  .result-head{font-weight:700;font-size:13.8px;margin:0 0 7px;line-height:1.45}
+  .result p.solution{margin:0 0 4px;font-size:13.2px;line-height:1.65;color:var(--ink)}
+  .why{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+  .why li{font-size:12.8px;line-height:1.58;color:var(--ink-2)}
+  .why li b{color:var(--ink)}
+  .why li.y b{color:var(--green)}
+  .why li.n b{color:var(--red)}
+  details.trans{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  details.trans summary{cursor:pointer;font-size:12.8px;font-weight:700;color:var(--navy);list-style:none;line-height:1.4}
+  details.trans summary::-webkit-details-marker{display:none}
+  details.trans summary:before{content:"▸ "}
+  details.trans[open] summary:before{content:"▾ "}
+  details.trans p{font-size:13.2px;line-height:1.8;color:var(--ink-2);margin:8px 0 0}
+  .again{margin-top:11px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;font-size:12.3px;font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer}
+
+  footer{margin:22px 0 0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+  footer button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:4px}
+  .noscript{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px;margin-top:14px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="eyebrow">수능 영어 · 고3</div>
+    <h1>독해 3단계 훈련</h1>
+    <p class="sub">지문을 고르고 ① 구문 → ② 논리 → ③ 실전 문제 순서로 진행하세요. 진도는 이 기기에 저장됩니다.</p>
+    <div class="bar"><span id="progressbar"></span></div>
+    <div class="pmeta" id="progressmeta"></div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="지문 선택"></nav>
+  <main id="view"></main>
+  <noscript><div class="noscript">이 페이지는 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜 주세요.</div></noscript>
+  <footer>
+    수능 독해 3단계 훈련 · 지문 3세트<br>
+    <button data-act="reset">저장된 진도 지우기</button>
+  </footer>
+</div>
+<script id="reading-data" type="application/json">
+{"version":1,"passages":[{"id":"p1","num":1,"kind":"빈칸 추론","kicker":"인지과학 · 언어 철학","title":"언어가 그어 놓은 선","words":[{"en":"category","ko":"범주, 부류"},{"en":"perception","ko":"지각, 인식"},{"en":"render","ko":"~하게 만들다"},{"en":"register","ko":"인지하다, 담다"},{"en":"overlook","ko":"간과하다"},{"en":"mute","ko":"소리 없는"},{"en":"joint","ko":"이음매, 경계"},{"en":"instrument","ko":"도구, 기구"}],"passage":["Every language cuts the world at joints of its own choosing. English gathers tomatoes into the same category as apples and keeps almonds out, while other languages draw the line elsewhere or never draw it at all. Speakers of each, shown the same photograph of produce and asked to sort it, will arrange it differently, and each will report that the arrangement is simply what is there. What passes for perception is often the quiet work of vocabulary: a distinction the language has already made, waiting to be recognized.","The economies this provides are real. One word can carry a thousand past encounters and let us act on a new one without inspecting it. But the convenience is bought with a particular blindness. A category holds together by treating its members as alike in the respects that matter to whoever named it, and it therefore renders invisible exactly those differences its definition was not built to register. The botanist who sees five species where a child sees flowers is not seeing more of the same thing; she is seeing a different thing.","Vocabulary, then, is less a window than a set of instruments. An instrument does not show us the world as it is; it makes certain features available and others mute. To notice what our words have taught us to overlook, we have to stop treating them as descriptions and start asking {b}"],"translation":["모든 언어는 저마다 선택한 방식으로 세계를 나눈다. 영어는 토마토를 사과와 같은 범주에 모아 넣고 아몬드는 그 밖에 둔다. 반면 다른 언어들은 경계를 다른 곳에 긋거나 아예 긋지 않는다. 각 언어의 화자들은 같은 농산물 사진을 보여 주고 분류해 보라고 하면 서로 다르게 배열할 것이며, 저마다 그 배열이 그저 '거기 있는 그대로'라고 말할 것이다. 지각으로 여겨지는 것은 흔히 어휘가 조용히 해 둔 일이다. 언어가 이미 만들어 둔 구분이 알아차려지기를 기다리고 있는 것이다.","이것이 주는 절약은 실재한다. 단어 하나가 수천 번의 과거 경험을 담아, 새로운 대상을 하나하나 살펴보지 않고도 그것에 반응하게 해 준다. 그러나 그 편리함은 특정한 '눈멂'을 대가로 산다. 범주는 자기 구성원들을, 이름을 붙인 사람에게 중요한 측면에서는 서로 같다고 취급함으로써 하나로 묶인다. 따라서 범주는 자기 정의가 담도록 만들어지지 않은 바로 그 차이들을 보이지 않게 만든다. 아이가 꽃을 보는 자리에서 다섯 종을 보는 식물학자는 같은 것을 더 많이 보는 것이 아니라, 다른 것을 보고 있는 것이다.","그렇다면 어휘는 창문이라기보다 도구 한 벌에 가깝다. 도구는 세계를 있는 그대로 보여 주지 않는다. 어떤 특징은 쓸 수 있게 만들고, 다른 특징은 소리 없게 만든다. 우리의 말이 우리에게 못 보게끔 가르쳐 온 것을 알아차리려면, 우리는 말을 세계에 대한 '설명'으로 다루기를 멈추고, 말이 긋는 선이 세계에 있는 것인지 우리에게 있는 것인지를 묻기 시작해야 한다."],"step1":{"hint":"끊어 읽기는 '주어 + 동사'를 먼저 잡고, 전치사구·관계절·to부정사 같은 덩어리를 하나씩 붙여 가는 연습입니다. 관계절이 주어를 길게 늘어놓으면 '주어 = …한 사람/것'으로 묶어 두고 동사를 찾으세요. 5형식(render A invisible)처럼 목적어와 목적보어가 뒤바뀐 어순은 특히 조심해야 합니다.","sentences":[{"en":"A category holds together by treating its members as alike in the respects that matter to whoever named it, and it therefore renders invisible exactly those differences its definition was not built to register.","chunks":[{"t":"A category","ko":"한 범주는"},{"t":"holds together","ko":"하나로 유지된다"},{"t":"by treating its members as alike","ko":"그 구성원들을 서로 같다고 취급함으로써"},{"t":"in the respects that matter","ko":"(그것이) 중요한 측면들에서는"},{"t":"to whoever named it","ko":"그 이름을 붙인 사람에게"},{"t":"and it therefore renders invisible","ko":"그래서 그것은 보이지 않게 만든다"},{"t":"exactly those differences","ko":"바로 그 차이들을"},{"t":"its definition was not built to register","ko":"그 정의가 담도록 만들어지지 않은"}],"struct":[{"tag":"S","text":"A category — 주어. '한 범주는'"},{"tag":"V","text":"holds (together) — 자동사. 뒤의 by ~ing는 수단('~함으로써')을 나타내는 부사구"},{"tag":"수식","text":"by treating its members as alike — treat A as B(A를 B로 취급하다)의 동명사구. as alike는 목적보어"},{"tag":"수식","text":"in the respects that matter to whoever named it — that matter ~는 the respects를 꾸미는 관계절, to whoever named it은 '이름을 붙인 사람에게'"},{"tag":"V","text":"renders — 5형식(render + 목적어 + 목적보어 'A를 B하게 만들다'). 목적어가 길어서 보어 invisible이 목적어보다 먼저 나온 어순"},{"tag":"O","text":"exactly those differences (its definition was not built to register) — 목적격 관계대명사가 생략된 관계절이 differences를 꾸밈"},{"tag":"포인트","text":"renders invisible exactly those differences = renders exactly those differences invisible. '무엇을 보이지 않게 만드는가'를 끝까지 붙잡고 읽어야 문장이 무너지지 않습니다."}],"literal":"한 범주는 / 하나로 유지된다 / 그 구성원들을 서로 같다고 취급함으로써 / (그것이) 중요한 측면에서는 / 이름을 붙인 사람에게는 / 그래서 그것은 보이지 않게 만든다 / 바로 그 차이들을 / 그 정의가 담도록 만들어지지 않은."},{"en":"The botanist who sees five species where a child sees flowers is not seeing more of the same thing; she is seeing a different thing.","chunks":[{"t":"The botanist","ko":"그 식물학자는"},{"t":"who sees five species","ko":"다섯 종을 보는"},{"t":"where a child sees flowers","ko":"아이가 꽃을 보는 그 자리에서"},{"t":"is not seeing more of the same thing;","ko":"같은 것을 더 많이 보는 것이 아니다"},{"t":"she is seeing a different thing.","ko":"그녀는 다른 것을 보고 있다"}],"struct":[{"tag":"S","text":"The botanist (+ who sees five species where a child sees flowers) — 주어를 관계절이 길게 꾸밉니다"},{"tag":"수식","text":"where a child sees flowers — 관계부사 where. 장소의 뜻이 옅어져 '~하는 자리에서'처럼 장면을 대조하는 역할"},{"tag":"V","text":"is not seeing — 현재진행형. '지금 눈앞에서 보고 있는 방식'을 강조"},{"tag":"O","text":"more of the same thing — '같은 것의 더 많은 양'. 뒤의 a different thing과 짝을 이루는 대조"},{"tag":"포인트","text":"세미콜론(;) 앞은 '양의 문제가 아니다', 뒤는 '다른 것을 본다'는 질적 차이. 2문단의 결론을 압축한 문장입니다."}],"literal":"그 식물학자는 / 다섯 종을 보는 / 아이가 꽃을 보는 그 자리에서 / 같은 것을 더 많이 보는 것이 아니다 / 그녀는 다른 것을 보고 있다."},{"en":"To notice what our words have taught us to overlook, we have to stop treating them as descriptions and start asking whether the lines they draw are found in the world or imposed on it.","chunks":[{"t":"To notice","ko":"알아차리기 위해서는"},{"t":"what our words have taught us to overlook,","ko":"우리의 말이 우리에게 못 보게끔 가르쳐 온 것을"},{"t":"we have to stop treating them","ko":"우리는 그것들을 다루기를 멈춰야 한다"},{"t":"as descriptions","ko":"설명으로"},{"t":"and start asking","ko":"그리고 묻기 시작해야 한다"},{"t":"whether the lines they draw","ko":"그것들이 긋는 선이"},{"t":"are found in the world","ko":"세계에서 발견되는 것인지"},{"t":"or imposed on it.","ko":"아니면 세계에 부과된 것인지"}],"struct":[{"tag":"수식","text":"To notice ~ — 부정사의 부사적 용법(목적) '~하기 위해서는'"},{"tag":"O","text":"what our words have taught us to overlook — what은 선행사를 포함한 관계대명사. teach + 목적어(us) + to부정사(목적격보어)의 5형식"},{"tag":"V","text":"have to stop treating ~ and start asking ~ — stop/start 뒤에는 동명사"},{"tag":"O","text":"whether A or B — 간접의문문(명사절)으로 asking의 목적어"},{"tag":"수식","text":"the lines (that) they draw — 목적격 관계대명사 생략"},{"tag":"포인트","text":"them = our words, it = the world. 대명사가 무엇을 가리키는지 확인하며 읽으면 문장이 흔들리지 않습니다."}],"literal":"알아차리려면 / 우리의 말이 우리에게 못 보게끔 가르쳐 온 것을 / 우리는 멈춰야 한다 / 그것을 설명으로 다루는 것을 / 그리고 묻기 시작해야 한다 / 그것이 긋는 선이 / 세계에 있는 것인지 / 아니면 우리에게 있는 것인지."}]},"step2":{"hint":"각 문단의 첫 문장과 But·therefore 같은 표지어에 표시하며 읽으면 흐름이 보입니다. 그리고 '이 글은 어휘를 무엇에 비유하는가'를 한 단어로 정리해 보세요. 창문입니까, 도구입니까?","flow":[{"label":"도입","text":"모든 언어는 세계를 제 방식으로 나눈다. 같은 농산물 사진도 언어에 따라 다르게 분류되고, 화자들은 저마다 그것이 '그냥 거기 있는 것'이라고 믿는다. 지각처럼 여겨지는 것은 실은 어휘가 조용히 해 둔 일이다."},{"label":"전환","text":"But — 단어가 주는 절약은 실재하지만, 그 편리함은 '특정한 눈멂'을 대가로 산다. 범주는 이름을 붙인 사람에게 중요한 측면에서 구성원을 같게 취급하므로, 정의가 담도록 만들어지지 않은 차이는 보이지 않게 된다."},{"label":"심화","text":"아이가 꽃을 보는 자리에서 식물학자가 다섯 종을 보는 것은 같은 것을 더 많이 보는 일이 아니라 '다른 것'을 보는 일이다. 어휘가 풍부해진다는 것은 시야가 넓어지는 것이 아니라 보이는 대상 자체가 바뀌는 것이다."},{"label":"결론","text":"어휘는 창문이 아니라 도구다. 도구는 어떤 특징은 쓸 수 있게 하고 다른 특징은 소리 없게 만든다. 우리가 놓치도록 배운 것을 알아차리려면 말을 '세계에 대한 설명'으로 다루기를 멈추고, 말이 긋는 선이 세계의 것인지 우리의 것인지 물어야 한다."}],"links":[{"word":"while","role":"영어는 토마토를 사과와 묶고 다른 언어는 다르게 긋는다는 대조"},{"word":"But","role":"'절약은 실재한다'를 인정한 뒤 '눈멂'이라는 반전을 이끄는 전환어 — 글의 방향이 바뀌는 지점"},{"word":"therefore","role":"범주가 구성원을 같게 취급한다 → 그 차이가 보이지 않는다는 인과"},{"word":"then","role":"1·2문단의 논의를 '어휘 = 도구'로 정리하며 결론으로 넘어가는 표지"},{"word":"less A than B","role":"'A라기보다 B' — 창문(투명한 매체)이 아니라 도구(다룰 수 있는 범위를 정하는 것)라는 뜻"}],"pointers":[{"word":"this","ref":"The economies this provides — 앞 문장의 '단어 하나가 수천 번의 경험을 대신하는 일'"},{"word":"it","ref":"its definition — a category의 정의. '정의가 담지 못한 차이'라는 뜻"},{"word":"them / they","ref":"결론 문장의 our words. '말이 긋는 선'으로 이어짐"},{"word":"the same thing","ref":"아이와 식물학자가 보는 대상. '꽃'으로 보느냐, 다섯 종으로 보느냐의 차이"}],"thesis":"“A category holds together by treating its members as alike in the respects that matter to whoever named it, and it therefore renders invisible exactly those differences its definition was not built to register.” (2문단) — 어휘는 편리한 도구지만, 자기 정의가 담도록 만들어지지 않은 차이는 보이지 않게 만든다.","checks":[{"type":"ox","q":"같은 사진을 보여 주어도 사용하는 언어가 다르면 분류 결과가 달라질 수 있다.","answer":true,"why":"1문단 “Speakers of each … will arrange it differently”에서 확인됩니다. 각자는 자기 배열이 '그냥 거기 있는 것'이라고 말하지만, 실제로는 언어가 미리 그어 둔 구분을 따라가고 있습니다."},{"type":"pick","q":"이 글에서 '어휘'를 설명하는 방식으로 가장 적절한 것은?","options":["세계를 그대로 비추는 투명한 창","특정 차이만 다룰 수 있게 하는 도구","언어마다 개수가 정해져 있는 목록","아이가 먼저 배우는 기초 지식","과학자만 정확히 쓸 수 있는 전문 용어"],"answer":1,"why":"3문단 “less a window than a set of instruments”가 근거입니다. 어휘는 세계를 그대로 옮기는 창이 아니라, 어떤 특징은 다룰 수 있게 하고 다른 특징은 소리 없게 만드는 도구입니다."}]},"step3":{"hint":"선지를 먼저 읽고 '본문 어느 문장이 근거인지'를 찾은 뒤 고르세요. 5개 선지 중 셋은 본문에 없는 내용을 덧붙이거나, 본문과 반대되는 말을 합니다.","questions":[{"no":1,"type":"빈칸 추론","stem":"다음 글의 빈칸에 들어갈 말로 가장 적절한 것은?","material":[{"label":"지문 (2~3문단)","text":["A category holds together by treating its members as alike in the respects that matter to whoever named it, and it therefore renders invisible exactly those differences its definition was not built to register. The botanist who sees five species where a child sees flowers is not seeing more of the same thing; she is seeing a different thing.","Vocabulary, then, is less a window than a set of instruments. An instrument does not show us the world as it is; it makes certain features available and others mute. To notice what our words have taught us to overlook, we have to stop treating them as descriptions and start asking {b}"]}],"choices":[{"t":"whether the lines they draw are found in the world or imposed on it","ok":true,"why":"빈칸 앞 “stop treating them as descriptions”와 정확히 이어집니다. 어휘를 세계에 대한 설명으로 보는 것을 멈추고, 어휘가 긋는 선이 세계 자체의 것인지 우리가 세계에 부과한 것인지 물어야 한다는 결론입니다. 3문단의 '창문이 아니라 도구'라는 비유와 맞물립니다."},{"t":"when a child first learns the names of things","ok":false,"why":"아이의 언어 습득 시점은 이 글의 논점(어휘가 지각을 규정한다)과 무관합니다. 2문단의 아이는 '범주를 아직 나누지 않는 관찰자'의 예로만 쓰였습니다."},{"t":"how many words a language can reasonably hold","ok":false,"why":"어휘의 '개수'는 논의 대상이 아닙니다. 글은 양이 아니라, 범주가 무엇을 담고 무엇을 빠뜨리는지를 말합니다."},{"t":"which of two languages describes nature more accurately","ok":false,"why":"두 언어의 우열을 가리는 문제가 아닙니다. 필자는 어느 언어든 어휘는 도구이며 세계를 그대로 옮기지 못한다고 봅니다. '더 정확한 언어'라는 발상 자체가 글의 주장과 어긋납니다."},{"t":"why some words disappear while others survive","ok":false,"why":"어휘가 생겨나고 사라지는 원인은 이 지문에서 다루지 않습니다. 본문에 근거가 없는 내용입니다."}],"solution":"정답 ①. 3문단의 결론 문장입니다. 어휘를 '세계에 대한 설명'으로 여기면 언어가 그은 경계를 세계의 실제 경계로 착각하게 됩니다. 그래서 필자는 그 선이 세계에 있는 것인지, 우리가 세계에 부과한 것인지를 먼저 물어야 한다고 말합니다. 1문단의 “What passes for perception is often the quiet work of vocabulary”와 2문단의 '정의가 담지 않는 차이는 보이지 않게 된다'가 모두 이 결론으로 모입니다."},{"no":2,"type":"글의 순서","stem":"주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?","material":[{"label":"주어진 글","text":["A dictionary looks like a neutral record of a language, but it is also an argument about which distinctions deserve a name."]},{"label":"(A)","text":["For this reason, the gaps in a dictionary can be as informative as its entries: what a language cannot say in a single word tells us something about what its speakers have not needed to say."]},{"label":"(B)","text":["When a community needs to talk about a difference often enough, a word appears for it; when the need fades, the word goes quiet, though it may linger in the dictionary for decades."]},{"label":"(C)","text":["Editors, in other words, are not merely recording usage; they are deciding which parts of experience a reader will find it easy to mention."]}],"choices":[{"t":"(A) - (B) - (C)","ok":false,"why":"(A)의 “For this reason”은 앞에 '이유'가 있어야 하는데, 제시문은 이유를 주지 않습니다. 또 (C)의 “in other words”가 (B)의 내용을 요약하지 못한 채 글이 끝나 버립니다."},{"t":"(A) - (C) - (B)","ok":false,"why":"(A)가 먼저 오면 “For this reason”의 근거가 없고, (B)로 끝나면 '편집자의 판단'이라는 (C)의 정리가 사라져 제시문의 'argument'와 이어지지 않습니다."},{"t":"(B) - (A) - (C)","ok":true,"why":"(B)가 '단어는 필요에 따라 생기고, 필요가 사라지면 조용해진다'는 기제를 제시합니다. (A)의 “For this reason”이 그 기제를 근거로 '사전의 빈틈도 정보가 된다'고 말하므로 (B) 다음에 와야 합니다. (C)의 “in other words”는 앞의 내용을 '편집자의 선택'으로 요약하며 글을 닫습니다."},{"t":"(B) - (C) - (A)","ok":false,"why":"(B) 뒤에 (C)가 오면 “in other words”가 요약할 내용이 아직 없습니다. 또 (A)의 “For this reason”도 근거를 잃은 채 마지막에 남습니다."},{"t":"(C) - (B) - (A)","ok":false,"why":"(C)를 먼저 두면 “in other words”와 “For this reason”이 모두 가리킬 앞 내용이 없습니다. 연결어가 가리키는 대상을 확인하면 바로 걸러집니다."}],"solution":"정답 ③. (B)는 단어가 필요에 따라 생겨나고 잦아든다는 '기제'를 제시합니다. (A)의 For this reason은 그 기제를 근거로 '사전의 빈틈도 정보가 된다'고 말하므로 (B) 뒤가 자연스럽습니다. (C)의 in other words는 (B)·(A)의 내용을 '편집자는 사용을 기록하는 게 아니라 경험의 어느 부분을 말하기 쉽게 할지 정한다'는 한 문장으로 묶으며 제시문의 “an argument about which distinctions deserve a name”과 짝을 이룹니다."},{"no":3,"type":"함축 의미","stem":"밑줄 친 “What passes for perception is often the quiet work of vocabulary”가 다음 글에서 의미하는 바로 가장 적절한 것은?","material":[{"label":"지문 (1문단)","text":["Every language cuts the world at joints of its own choosing. English gathers tomatoes into the same category as apples and keeps almonds out, while other languages draw the line elsewhere or never draw it at all. Speakers of each, shown the same photograph of produce and asked to sort it, will arrange it differently, and each will report that the arrangement is simply what is there. {u}What passes for perception is often the quiet work of vocabulary{/u}: a distinction the language has already made, waiting to be recognized."]}],"choices":[{"t":"우리가 그저 '보인다'고 여기는 것은 사실 언어가 미리 그어 둔 구분을 알아차리는 일에 가깝다","ok":true,"why":"“passes for perception”(지각으로 통하는 것)과 “the quiet work of vocabulary”(어휘가 조용히 해 둔 일)를 연결한 설명입니다. 뒤의 “a distinction the language has already made, waiting to be recognized”가 이를 그대로 풀어 줍니다."},{"t":"눈앞의 사물을 정확히 보려면 어휘를 많이 외워야 한다","ok":false,"why":"'어휘를 많이 알아야 잘 보인다'는 학습 조언이 아닙니다. 글은 어휘의 양이 아니라, 어휘가 이미 그어 둔 구분이 우리의 '보는 방식'을 정한다는 점을 말합니다."},{"t":"지각이 먼저 발달하고 어휘가 그것을 뒤따른다","ok":false,"why":"순서가 반대입니다. 이 문장은 어휘가 먼저 그은 구분을 우리가 뒤늦게 '알아차린다'고 말합니다."},{"t":"언어가 다른 사람끼리는 대화로 오해를 풀 수 없다","ok":false,"why":"의사소통의 불가능을 말하는 문장이 아닙니다. 분류가 언어에 따라 달라진다는 관찰에 대한 해석입니다."},{"t":"사진이나 그림은 말보다 대상을 정확하게 전달한다","ok":false,"why":"1문단의 사진은 실험 도구로만 쓰였습니다. 같은 사진을 보고도 언어에 따라 배열이 달라진다는 것이 논점이며, 그림이 더 정확하다는 주장은 없습니다."}],"solution":"정답 ①. “passes for perception”은 '사람들이 지각이라고 여기는 것', “the quiet work of vocabulary”는 '어휘가 소리 없이 해 둔 일'입니다. 곧 우리가 '그냥 보인다'고 믿는 분류는 실은 언어가 이미 만들어 둔 구분을 따라 알아차리는 일이라는 뜻입니다. 1문단의 사진 분류 실험과 3문단의 '어휘는 도구'라는 결론이 이 문장에서 출발합니다."}]}},{"id":"p2","num":2,"kind":"글의 순서","kicker":"과학기술 · 사회사","title":"효율이 소비를 늘릴 때","words":[{"en":"self-evident","ko":"자명한"},{"en":"efficiency","ko":"효율"},{"en":"multiply","ko":"증가시키다, 배로 늘리다"},{"en":"rebound","ko":"반등, 되튐"},{"en":"commute","ko":"통근(거리)"},{"en":"archive","ko":"기록 보관소, 보관고"},{"en":"appetite","ko":"식욕, 욕구"},{"en":"otherwise","ko":"그렇지 않으면"}],"passage":["Few ideas feel as self-evident as the arithmetic of efficiency: a device that does the same work with half the fuel should leave the world burning less fuel. Yet that arithmetic describes machines, not people. When improvements to the steam engine made coal-powered work dramatically cheaper in the late eighteenth century, the economist William Stanley Jevons observed in 1865 that Britain was consuming more coal than ever before. Cheaper power had not replaced the demand for it; it had multiplied the number of places where power was worth using, from mills and mines to ships and, eventually, homes.","Economists now call this the rebound effect, and it keeps reappearing in quieter forms. Fuel-efficient cars arrive alongside longer commutes; cheap digital storage arrives alongside archives of files no one will open; faster processors arrive alongside software that consumes whatever speed it is given. In each case the saving per task is real, and in each case the saving is spent on more tasks.","The lesson is not that efficiency is worthless but that it measures cost, not quantity. A society that counts only the energy saved per task will keep being surprised by the energy spent on tasks that did not exist before. To consume less, something must also make consumption expensive, inconvenient, or unnecessary; otherwise every improvement merely enlarges the appetite it was meant to satisfy."],"translation":["효율의 산수만큼 자명하게 느껴지는 생각은 드물다. 같은 일을 절반의 연료로 해내는 장치라면 세계가 연료를 덜 태우게 해야 한다는 것이다. 그러나 그 산수는 기계를 설명할 뿐 사람을 설명하지는 않는다. 18세기 후반 증기기관의 개량으로 석탄 동력이 하는 일이 극적으로 싸졌을 때, 경제학자 윌리엄 스탠리 제본스는 1865년에 영국이 그 어느 때보다 많은 석탄을 소비하고 있다고 지적했다. 값싼 동력은 그에 대한 수요를 대체하지 않았다. 오히려 그것은 동력을 쓸 만한 장소의 수를 늘려 놓았다. 제분소와 광산에서 배로, 그리고 결국에는 가정으로까지.","경제학자들은 이제 이것을 '리바운드 효과(반등 효과)'라고 부르며, 그것은 더 조용한 형태로 계속 나타난다. 연비가 좋은 자동차는 더 긴 통근과 함께 오고, 값싼 디지털 저장 공간은 아무도 열어 보지 않을 파일의 보관고와 함께 온다. 더 빠른 프로세서는 주어진 속도를 모두 소진하는 소프트웨어와 함께 온다. 어느 경우든 작업 하나당 절약은 실재하며, 어느 경우든 그 절약은 더 많은 작업에 쓰인다.","여기서 얻을 교훈은 효율이 무가치하다는 것이 아니라, 효율이 '양'이 아니라 '비용'을 말한다는 것이다. 작업 하나에서 절약된 에너지만 세는 사회는, 이전에는 없던 작업에 쓰이는 에너지에 계속 놀라게 될 것이다. 소비를 줄이려면 소비를 비싸게, 불편하게, 또는 불필요하게 만드는 무언가가 함께 있어야 한다. 그렇지 않으면 모든 개선은 그것이 충족시키려 했던 식욕을 키울 뿐이다."],"step1":{"hint":"이 지문은 '효율'이라는 익숙한 좋은 말을 뒤집는 글입니다. 문장을 끊을 때는 콜론(:)과 세미콜론(;)을 경계로 삼으면 구조가 잘 보입니다. when절이 앞에 길게 오면 'when절 → 주어 → 동사'로 돌아오는 지점을 표시하세요.","sentences":[{"en":"When improvements to the steam engine made coal-powered work dramatically cheaper in the late eighteenth century, the economist William Stanley Jevons observed in 1865 that Britain was consuming more coal than ever before.","chunks":[{"t":"When improvements to the steam engine","ko":"증기기관의 개량이"},{"t":"made coal-powered work dramatically cheaper","ko":"석탄으로 움직이는 일을 극적으로 싸게 만들었을 때"},{"t":"in the late eighteenth century,","ko":"18세기 후반에"},{"t":"the economist William Stanley Jevons","ko":"경제학자 윌리엄 스탠리 제본스는"},{"t":"observed in 1865","ko":"1865년에 지적했다"},{"t":"that Britain was consuming more coal","ko":"영국이 더 많은 석탄을 소비하고 있다고"},{"t":"than ever before.","ko":"그 어느 때보다도"}],"struct":[{"tag":"수식","text":"When ~ — 시간 부사절. 부사절이 길어서 주절의 주어(the economist ~)가 한참 뒤에 나옵니다. 'when절이 끝나는 곳'에 표시하는 것이 첫 단계"},{"tag":"V","text":"made coal-powered work dramatically cheaper — make + 목적어 + 형용사(목적보어)의 5형식 'A를 B하게 만들다'"},{"tag":"S","text":"the economist William Stanley Jevons — 직업 + 이름의 동격 표현. '경제학자 제본스'"},{"tag":"V","text":"observed + that절 — observe that ~ '~라고 지적하다/관찰하다'"},{"tag":"O","text":"that Britain was consuming more coal than ever before — 과거진행형으로 '당시 계속 늘고 있던 상황'을 표현, more ~ than ever before는 최상급적 비교"},{"tag":"포인트","text":"부사절(18세기 말의 사건)과 주절(1865년의 관찰)의 시제가 다릅니다. '언제 무엇이 싸졌는지'와 '누가 언제 무엇을 보았는지'를 분리해 읽으세요."}],"literal":"증기기관의 개량이 / 석탄으로 움직이는 일을 극적으로 싸게 만들었을 때 / 18세기 후반에 / 경제학자 제본스는 / 1865년에 지적했다 / 영국이 더 많은 석탄을 쓰고 있다고 / 그 어느 때보다도."},{"en":"Economists now call this the rebound effect, and it keeps reappearing in quieter forms: fuel-efficient cars arrive alongside longer commutes; cheap digital storage arrives alongside archives of files no one will open.","chunks":[{"t":"Economists now call this the rebound effect,","ko":"경제학자들은 이제 이것을 리바운드 효과라고 부르고"},{"t":"and it keeps reappearing","ko":"그것은 계속 다시 나타난다"},{"t":"in quieter forms:","ko":"더 조용한 형태로"},{"t":"fuel-efficient cars arrive alongside longer commutes;","ko":"연비 좋은 자동차는 더 긴 통근과 함께 오고"},{"t":"cheap digital storage arrives alongside archives","ko":"값싼 디지털 저장 공간은 보관고와 함께 온다"},{"t":"of files no one will open.","ko":"아무도 열지 않을 파일의"}],"struct":[{"tag":"V","text":"call this the rebound effect — call + 목적어 + 목적보어(명사) 'A를 B라고 부르다'. this는 앞 문단 제본스의 관찰을 가리킴"},{"tag":"V","text":"keeps reappearing — keep + 동명사 '계속 ~하다'. 반복·지속을 나타냄"},{"tag":"수식","text":"콜론(:) 뒤에 구체적 예시 두 개를 세미콜론(;)으로 병렬 제시 — '추상적 명명 → 구체적 사례'의 전개"},{"tag":"수식","text":"files (that) no one will open — 목적격 관계대명사 생략"},{"tag":"포인트","text":"arrive alongside ~ '~와 함께(나란히) 나타나다'. 두 현상이 동시에 일어난다는 사실만 말하고, 인과는 독자가 읽어 내야 합니다."}],"literal":"경제학자들은 이제 이것을 부른다 / 리바운드 효과라고 / 그리고 그것은 계속 다시 나타난다 / 더 조용한 형태로 / 연비 좋은 차는 더 긴 통근과 함께 오고 / 값싼 저장 공간은 보관고와 함께 온다 / 아무도 열지 않을 파일의."},{"en":"To consume less, something must also make consumption expensive, inconvenient, or unnecessary; otherwise every improvement merely enlarges the appetite it was meant to satisfy.","chunks":[{"t":"To consume less,","ko":"소비를 덜 하려면"},{"t":"something must also make consumption","ko":"무언가가 또한 소비를 만들지 않으면 안 된다"},{"t":"expensive, inconvenient, or unnecessary;","ko":"비싸게, 불편하게, 또는 불필요하게"},{"t":"otherwise every improvement","ko":"그렇지 않으면 모든 개선은"},{"t":"merely enlarges the appetite","ko":"그저 식욕을 키울 뿐이다"},{"t":"it was meant to satisfy.","ko":"그것이 충족시키려 했던"}],"struct":[{"tag":"수식","text":"To consume less — 부정사의 부사적 용법(목적) '~하기 위해서는'"},{"tag":"V","text":"make + consumption + expensive/inconvenient/unnecessary — 형용사 셋을 목적보어로 나열한 5형식"},{"tag":"수식","text":"otherwise — '그렇지 않으면'. 앞의 조건(비싸게·불편하게·불필요하게 만드는 장치)이 없을 때의 결과를 이끄는 부사"},{"tag":"O","text":"the appetite (that) it was meant to satisfy — 목적격 관계대명사 생략. be meant to ~ '~하도록 의도되다'"},{"tag":"포인트","text":"it = every improvement, the appetite = 소비 욕구(수요). '개선이 식욕을 키운다'는 역설이 이 문장에서 완성됩니다."}],"literal":"소비를 덜 하려면 / 무언가가 또한 소비를 만들지 않으면 안 된다 / 비싸게, 불편하게, 또는 불필요하게 / 그렇지 않으면 모든 개선은 / 그저 키울 뿐이다 / 식욕을 / 그것이 채우려 했던."}]},"step2":{"hint":"'자명한 믿음 → 역사적 반례 → 오늘의 사례 → 교훈' 순서를 먼저 확인하세요. 그리고 필자가 '효율은 무가치하다'고 말하는지, '효율이 무엇을 말하는 개념인지'를 문제 삼는지 구분하는 것이 관건입니다.","flow":[{"label":"도입","text":"효율의 산수 — 같은 일을 절반의 연료로 해내는 장치라면 세계는 연료를 덜 태워야 한다. 너무 자명해서 아무도 검토하지 않는 믿음."},{"label":"전환","text":"Yet — 그 산수는 기계를 설명할 뿐 사람을 설명하지 않는다. 18세기 후반 증기기관 개량으로 석탄 동력이 싸지자, 제본스는 1865년 영국이 그 어느 때보다 많은 석탄을 쓰고 있음을 지적했다."},{"label":"심화","text":"값싼 동력은 수요를 없앤 것이 아니라 동력을 쓸 만한 '장소의 수'를 늘렸다. 오늘도 같은 일이 조용히 반복된다 — 연비 좋은 차와 긴 통근, 값싼 저장 공간과 열지 않을 파일, 빠른 프로세서와 그 속도를 다 쓰는 소프트웨어. 작업당 절약은 실재하지만 그 절약은 더 많은 작업에 쓰인다."},{"label":"결론","text":"효율은 '비용'에 대한 주장이지 '양'에 대한 주장이 아니다. 작업당 절약만 세는 사회는 없던 작업에 쓰이는 에너지에 계속 놀랄 것이다. 소비를 줄이려면 소비를 비싸게·불편하게·불필요하게 만드는 장치가 함께 있어야 한다."}],"links":[{"word":"Yet","role":"자명해 보이는 산수를 곧바로 뒤집는 전환어 — 필자의 주장이 시작되는 지점"},{"word":"When","role":"역사적 사례(증기기관 개량)를 끌어오는 시간 부사절"},{"word":"now","role":"1865년의 관찰을 오늘의 용어(리바운드 효과)로 연결"},{"word":"In each case","role":"자동차·저장장치·프로세서 세 사례를 '절약 → 더 많은 작업'으로 묶어 주는 정리 표지"},{"word":"otherwise","role":"'그렇지 않으면' — 앞의 조건(소비를 비싸게·불편하게·불필요하게)이 없을 때의 결과"}],"pointers":[{"word":"this","ref":"Economists now call this the rebound effect — 앞 문단의 제본스 관찰(값싸진 동력이 소비를 늘림)"},{"word":"it","ref":"it keeps reappearing — the rebound effect"},{"word":"it","ref":"the appetite it was meant to satisfy — every improvement. '개선이 채우려 했던 식욕'은 곧 소비 욕구"}],"thesis":"“The lesson is not that efficiency is worthless but that it measures cost, not quantity.” (3문단) — 효율은 일 하나의 비용을 다루는 개념이고, 총소비량이 줄어드는지는 별개의 문제다.","checks":[{"type":"ox","q":"이 글에 따르면 효율이 높아지면 총소비는 반드시 줄어든다.","answer":false,"why":"정반대입니다. 1문단의 제본스 사례와 3문단 “otherwise every improvement merely enlarges the appetite it was meant to satisfy”가 '작업당 절약은 실재하지만 총량은 늘 수 있다'고 말합니다."},{"type":"pick","q":"이 글의 '리바운드 효과'가 일어나는 기제로 가장 적절한 것은?","options":["단위 비용이 낮아져 사용처가 늘고 총사용량이 증가한다","연료 가격이 오르자 소비자가 다른 연료로 옮겨 간다","기술 개선이 정체되어 효율 향상이 멈춘다","정부 규제가 가격을 인위적으로 높인다","소비자가 효율을 과대평가해 사용량을 착각한다"],"answer":0,"why":"1문단 “Cheaper power had not replaced the demand for it; it had multiplied the number of places where power was worth using”이 기제입니다. 싸진 동력 → 쓸 만한 장소 증가 → 총사용량 증가의 순서로 읽어야 합니다."}]},"step3":{"hint":"빈칸 문제는 빈칸이 속한 문장의 '앞뒤 문장'이 근거입니다. 순서 문제는 대명사·연결어(this, For this reason, The lesson)가 가리키는 대상을 먼저 찾으세요.","questions":[{"no":1,"type":"빈칸 추론","stem":"다음 글의 빈칸에 들어갈 말로 가장 적절한 것은?","material":[{"label":"지문 (3문단)","text":["The lesson is not that efficiency is worthless but that {b} A society that counts only the energy saved per task will keep being surprised by the energy spent on tasks that did not exist before. To consume less, something must also make consumption expensive, inconvenient, or unnecessary; otherwise every improvement merely enlarges the appetite it was meant to satisfy."]}],"choices":[{"t":"it measures the price of a task rather than the total amount we perform","ok":true,"why":"바로 뒤 문장이 근거입니다. '작업 하나에서 절약된 에너지만 세는 사회는 이전에 없던 작업에 쓰이는 에너지에 놀란다'는 말은 효율이 '일의 양'이 아니라 '일 하나의 비용'을 다룬다는 뜻입니다. the price of a task = cost, the total amount = quantity."},{"t":"it is only meaningful when prices are rising","ok":false,"why":"가격이 오를 때만 의미가 있다는 말은 본문에 없습니다. 글은 가격 수준이 아니라 효율이 무엇을 측정하는 개념인지를 말합니다."},{"t":"it rewards the industries that pollute most heavily","ok":false,"why":"특정 산업을 보상한다는 내용은 이 지문에 등장하지 않습니다. 본문 근거 없이 덧붙인 선지입니다."},{"t":"it depends on the honesty of those who measure it","ok":false,"why":"측정의 정직성은 논점이 아닙니다. 문제는 측정이 정확한지가 아니라, 측정하는 대상이 '양'이 아니라 '비용'이라는 점입니다."},{"t":"it turns private savings into a public expense","ok":false,"why":"개인의 절약이 공적 비용이 된다는 구도는 이 글에 없습니다. 리바운드 효과는 '절약이 더 많은 사용으로 되돌아온다'는 것이지 비용의 전가가 아닙니다."}],"solution":"정답 ①. 빈칸은 “The lesson is not that efficiency is worthless but that ~”라는 not A but B 구문의 B 자리입니다. 뒤 문장이 '작업당 절약은 세지만 없던 작업에 쓰이는 에너지는 못 센다'고 말하므로, 효율이 다루는 것은 '일 하나의 비용'이고 '총량'은 아니라는 결론이 됩니다. 2문단 “In each case the saving per task is real, and in each case the saving is spent on more tasks”와도 정확히 이어집니다."},{"no":2,"type":"글의 순서","stem":"주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?","material":[{"label":"주어진 글","text":["Few ideas feel as self-evident as the arithmetic of efficiency: a device that does the same work with half the fuel should leave the world burning less fuel."]},{"label":"(A)","text":["Economists now call this the rebound effect, and it keeps reappearing in quieter forms. Fuel-efficient cars arrive alongside longer commutes; cheap digital storage arrives alongside archives of files no one will open; faster processors arrive alongside software that consumes whatever speed it is given. In each case the saving per task is real, and in each case the saving is spent on more tasks."]},{"label":"(B)","text":["Yet that arithmetic describes machines, not people. When improvements to the steam engine made coal-powered work dramatically cheaper in the late eighteenth century, the economist William Stanley Jevons observed in 1865 that Britain was consuming more coal than ever before. Cheaper power had not replaced the demand for it; it had multiplied the number of places where power was worth using, from mills and mines to ships and, eventually, homes."]},{"label":"(C)","text":["The lesson is not that efficiency is worthless but that it measures cost, not quantity. A society that counts only the energy saved per task will keep being surprised by the energy spent on tasks that did not exist before. To consume less, something must also make consumption expensive, inconvenient, or unnecessary; otherwise every improvement merely enlarges the appetite it was meant to satisfy."]}],"choices":[{"t":"(A) - (B) - (C)","ok":false,"why":"(A) 첫머리의 “Economists now call this the rebound effect”에서 this가 가리킬 대상이 앞에 없습니다. 제시문에는 '리바운드 효과'에 해당하는 관찰이 아직 나오지 않았습니다."},{"t":"(A) - (C) - (B)","ok":false,"why":"같은 이유로 (A)가 먼저 올 수 없습니다. 또 (C)의 “The lesson is not ~”은 글의 마무리 문장이라 (B)의 역사적 사례보다 뒤에 와야 합니다."},{"t":"(B) - (A) - (C)","ok":true,"why":"(B)의 “Yet that arithmetic describes machines, not people”이 제시문의 '효율의 산수'를 받아 반전을 시작하고, (A)의 this가 (B)의 제본스 관찰을 가리킵니다. (C)의 “The lesson is not ~”이 전체 논의를 교훈으로 닫습니다."},{"t":"(B) - (C) - (A)","ok":false,"why":"(C)의 “The lesson”이 글의 결론 역할을 하는데 뒤에 (A)의 구체적 사례가 남으면 결론 뒤에 근거가 붙는 어색한 구조가 됩니다. 또 (A)의 this가 가리킬 제본스 관찰보다 앞서 나옵니다."},{"t":"(C) - (A) - (B)","ok":false,"why":"(C)가 처음 오면 “The lesson is not ~”이 무엇에 대한 교훈인지 알 수 없습니다. 제시문의 자명한 믿음과 바로 맞서는 문장은 (B)의 “Yet that arithmetic ~”입니다."}],"solution":"정답 ③. (B)의 Yet이 제시문의 '효율의 산수'를 정면으로 뒤집으며 '기계는 설명하지만 사람은 설명하지 못한다'고 말합니다. 이어 (A)의 this가 (B)에서 서술한 제본스의 관찰을 가리키며 오늘의 사례로 확장하고, (C)의 The lesson이 '효율은 비용을 말하지 양을 말하지 않는다'는 교훈으로 글을 닫습니다."},{"no":3,"type":"함축 의미","stem":"밑줄 친 “In each case the saving per task is real, and in each case the saving is spent on more tasks”가 다음 글에서 의미하는 바로 가장 적절한 것은?","material":[{"label":"지문 (2문단)","text":["Economists now call this the rebound effect, and it keeps reappearing in quieter forms. Fuel-efficient cars arrive alongside longer commutes; cheap digital storage arrives alongside archives of files no one will open; faster processors arrive alongside software that consumes whatever speed it is given. {u}In each case the saving per task is real, and in each case the saving is spent on more tasks.{/u}"]}],"choices":[{"t":"아낀 자원이 더 많은 일에 다시 쓰여 총사용량은 줄지 않는다","ok":true,"why":"“the saving is spent on more tasks”가 핵심입니다. 절약분이 사라지는 게 아니라 더 많은 작업에 재투입되므로, 작업당 효율은 좋아져도 총량은 줄지 않습니다. 이것이 리바운드 효과의 정의입니다."},{"t":"절약한 비용은 저축되어 미래의 소비를 위해 남겨진다","ok":false,"why":"spent(쓰이다)를 '저축한다'로 바꾸면 뜻이 반대가 됩니다. 절약분은 남겨지는 것이 아니라 즉시 더 많은 작업에 쓰입니다."},{"t":"더 많은 작업을 처리하려면 더 많은 연료를 사야 한다","ok":false,"why":"'연료를 더 사야 한다'는 당연한 말로, 왜 효율 개선이 총소비를 늘리는지를 설명하지 못합니다. 핵심은 절약분의 '재사용'입니다."},{"t":"작업 수가 늘면 작업 하나의 비용도 함께 오른다","ok":false,"why":"본문은 작업당 비용이 '싸졌다'고 말합니다. 오르는 것은 작업당 비용이 아니라 전체 사용량입니다."},{"t":"아낀 자원은 결국 아무 쓰임 없이 낭비된다","ok":false,"why":"낭비가 아니라 '더 많은 작업'이라는 쓰임으로 돌아간다는 것이 이 문장의 뜻입니다. 낭비라는 평가는 글에 없습니다."}],"solution":"정답 ①. 앞 문장의 세 사례(연비·저장 공간·프로세서)는 모두 '작업당 비용은 줄었지만 그만큼 더 많이 쓰게 되었다'는 구조입니다. 그래서 이 문장은 '절약은 실재하지만, 절약분이 더 많은 작업에 재투입되어 총사용량은 줄지 않는다'는 리바운드 효과의 핵심을 압축합니다."}]}},{"id":"p3","num":3,"kind":"함축 의미","kicker":"사회 · 심리","title":"무한한 메뉴의 역설","words":[{"en":"abundance","ko":"풍요, 많음"},{"en":"exhaustion","ko":"피로, 소진"},{"en":"credulous","ko":"잘 믿는, 속기 쉬운"},{"en":"evaluate","ko":"평가하다"},{"en":"burden","ko":"부담"},{"en":"relief","ko":"안도, 부담을 덜어 줌"},{"en":"liberate","ko":"해방하다"},{"en":"dependence","ko":"의존"}],"passage":["The early promise of the internet was simple: no one would again be limited to what a handful of editors decided they should see. Instead of a few channels, there would be an infinity of sources, and freedom of choice was expected to produce better judgment. What it produced, more often, was exhaustion. Confronted with a hundred accounts of the same event, most people do not compare a hundred; they return to the two or three that confirm what they already suspected, not because they are credulous but because comparison has a cost.","This is the paradox of an abundant menu. Choice is valuable when it is a way of getting what you want; it becomes a burden when it is a task you must perform before you are allowed to want anything. Every additional option must be evaluated, and evaluation consumes exactly the resource that good judgment requires: attention. The more we are offered, then, {b}","The result is not independence but a new kind of dependence. Algorithmic feeds, partisan channels, and like-minded friends all offer the same relief, and all of them choose on our behalf. A menu of infinite length does not liberate the diner. It merely moves the labor of deciding onto the diner, who eventually hands that labor back to whoever is willing to take it. The freedom that survives is real but narrow: we choose who chooses for us."],"translation":["인터넷 초기의 약속은 단순했다. 다시는 소수의 편집자들이 '보아야 한다'고 정한 것에 갇히지 않는다는 것이었다. 몇 개의 채널 대신 무한한 정보원이 있을 것이고, 선택의 자유는 더 나은 판단을 낳을 것으로 기대되었다. 그러나 그것이 낳은 것은 대개 피로였다. 같은 사건에 대한 백 가지 설명을 마주하면, 대부분의 사람들은 백 가지를 비교하지 않는다. 그들은 이미 의심하고 있던 것을 확인해 주는 두세 개로 돌아간다. 그들이 잘 믿어서가 아니라, 비교에도 비용이 들기 때문이다.","이것이 풍요로운 메뉴의 역설이다. 선택은 원하는 것을 얻는 방법일 때 가치가 있다. 그러나 무언가를 '원하기 전에' 치러야 하는 과업이 되면 부담이 된다. 선택지가 하나 늘 때마다 그것은 평가되어야 하고, 평가는 좋은 판단이 요구하는 바로 그 자원, 즉 주의를 소모한다. 그렇다면 우리가 더 많이 제공받을수록, 그중 무엇 하나를 판단할 주의는 더 적게 남는다.","그 결과는 독립이 아니라 새로운 종류의 의존이다. 알고리즘 피드, 당파적 채널, 비슷한 생각을 가진 친구들은 모두 같은 안도를 제공하며, 모두 우리 대신 선택한다. 무한히 긴 메뉴는 식당 손님을 해방하지 않는다. 그것은 결정의 노동을 손님에게로 옮길 뿐이고, 손님은 결국 그 노동을 기꺼이 떠맡으려는 누군가에게 되돌려 준다. 남아 있는 자유는 실재하지만 좁다. 우리는 '누가 우리 대신 고를지'를 고른다."],"step1":{"hint":"이 지문은 '선택의 자유'라는 좋은 말을 반전시키는 글입니다. 대조 구문(when A; it becomes B when C / not A but B)을 표시하며 읽으면 두 문장이 한 쌍으로 보입니다. 세미콜론 앞뒤가 '주장 → 이유'로 갈라지는 경우도 많습니다.","sentences":[{"en":"Confronted with a hundred accounts of the same event, most people do not compare a hundred; they return to the two or three that confirm what they already suspected, not because they are credulous but because comparison has a cost.","chunks":[{"t":"Confronted with a hundred accounts","ko":"백 가지 설명과 마주하면"},{"t":"of the same event,","ko":"같은 사건에 대한"},{"t":"most people do not compare a hundred;","ko":"대부분의 사람들은 백 가지를 비교하지 않는다"},{"t":"they return to the two or three","ko":"그들은 두세 개로 돌아간다"},{"t":"that confirm what they already suspected,","ko":"이미 의심하던 것을 확인해 주는"},{"t":"not because they are credulous","ko":"그들이 잘 믿기 때문이 아니라"},{"t":"but because comparison has a cost.","ko":"비교에도 비용이 들기 때문이다"}],"struct":[{"tag":"수식","text":"Confronted with ~ — (Being) confronted with ~의 분사구문 '~와 마주하면'. 주어(mor most people)가 '마주하는' 쪽"},{"tag":"수식","text":"that confirm what they already suspected — the two or three를 꾸미는 관계절. what은 선행사를 포함한 관계대명사(confirm의 목적어)"},{"tag":"수식","text":"not because A but because B — 'A 때문이 아니라 B 때문'. 원인을 부정하고 진짜 원인을 제시하는 대조 구문"},{"tag":"포인트","text":"세미콜론(;) 앞은 '하지 않는 행동'(비교하지 않는다), 뒤는 '대신 하는 행동과 그 이유'(두세 개로 돌아간다). 한 문장 안에서 '현상 → 이유'가 갈립니다."}],"literal":"백 가지 설명과 마주하면 / 같은 사건에 대한 / 대부분의 사람들은 백 개를 비교하지 않는다 / 그들은 두세 개로 돌아간다 / 이미 의심하던 것을 확인해 주는 / 그들이 잘 믿어서가 아니라 / 비교에 비용이 들기 때문에."},{"en":"Choice is valuable when it is a way of getting what you want; it becomes a burden when it is a task you must perform before you are allowed to want anything.","chunks":[{"t":"Choice is valuable","ko":"선택은 가치가 있다"},{"t":"when it is a way of getting what you want;","ko":"원하는 것을 얻는 방법일 때"},{"t":"it becomes a burden","ko":"그것은 부담이 된다"},{"t":"when it is a task","ko":"과업일 때"},{"t":"you must perform","ko":"당신이 해내야 하는"},{"t":"before you are allowed to want anything.","ko":"무언가를 원하는 것이 허락되기 전에"}],"struct":[{"tag":"대조","text":"when A; it becomes B when C — 두 개의 when절이 '가치 있는 선택'과 '부담이 되는 선택'을 나란히 세웁니다. 이 대구가 2문단 전체의 뼈대"},{"tag":"O","text":"what you want — what은 선행사를 포함한 관계대명사. of getting의 목적어"},{"tag":"수식","text":"a task (that) you must perform — 목적격 관계대명사 생략"},{"tag":"V","text":"before you are allowed to want anything — 수동태 '~하는 것이 허락되기 전에'. 선택이 '원함'보다 앞에 놓인다는 역설을 강조"},{"tag":"포인트","text":"선택이 '수단'이면 가치, '선행 과업'이면 부담. 이 기준을 잡고 3문단의 '결정의 노동'을 읽으면 글이 한 줄로 꿰어집니다."}],"literal":"선택은 가치가 있다 / 원하는 것을 얻는 방법일 때 / 그것은 부담이 된다 / 과업일 때 / 당신이 해내야 하는 / 무언가를 원하기도 전에."},{"en":"It merely moves the labor of deciding onto the diner, who eventually hands that labor back to whoever is willing to take it.","chunks":[{"t":"It merely moves","ko":"그것은 단지 옮길 뿐이다"},{"t":"the labor of deciding","ko":"결정의 노동을"},{"t":"onto the diner,","ko":"손님에게로"},{"t":"who eventually hands that labor back","ko":"결국 그 노동을 되돌려 주는"},{"t":"to whoever is willing to take it.","ko":"기꺼이 그것을 받으려는 누구에게든"}],"struct":[{"tag":"S","text":"It — 앞 문장의 '무한히 긴 메뉴', 곧 무제한의 선택지"},{"tag":"V","text":"moves A onto B — 'A를 B 위로 옮기다'. merely가 '해방이 아니라 이동일 뿐'이라고 한정"},{"tag":"수식","text":"who eventually hands ~ — the diner를 꾸미는 계속적 관계절(콤마 + who). '그런데 그 손님은 결국 ~한다'"},{"tag":"O","text":"whoever is willing to take it — whoever = '~하는 사람은 누구든'(전치사 to의 목적어). it = that labor"},{"tag":"포인트","text":"hand A back to B 'A를 B에게 되돌려 주다'. 결정의 노동이 메뉴 → 손님 → 누군가로 두 번 이동하는 그림을 그리면 문장이 저절로 이해됩니다."}],"literal":"그것은 단지 옮긴다 / 결정의 수고를 / 손님에게 / (그 손님은) 결국 그 수고를 되돌려 준다 / 기꺼이 받으려는 누구에게든."}]},"step2":{"hint":"'기대 → 실제 결과 → 원리(역설) → 귀결'의 네 단계로 나눠 보세요. 마지막 문장 “we choose who chooses for us”가 글 전체를 압축합니다.","flow":[{"label":"도입","text":"인터넷 초기의 약속 — 소수 편집자가 정한 것에서 벗어나 무한한 정보원. 선택의 자유는 더 나은 판단을 낳으리라 기대되었다."},{"label":"전환","text":"What it produced, more often, was exhaustion. 백 가지 설명 앞에서 사람들은 백 가지를 비교하지 않는다. 이미 믿는 것을 확인해 주는 두세 개로 돌아간다. 잘 믿어서가 아니라 비교에도 비용이 들기 때문이다."},{"label":"심화","text":"풍요로운 메뉴의 역설 — 선택은 '원하는 것을 얻는 수단'일 때 가치 있고, '무언가를 원하기 전에 치러야 하는 과업'이 되면 부담이다. 선택지가 늘수록 평가할 대상이 늘고, 평가는 판단에 필요한 자원(주의)을 소모한다."},{"label":"결론","text":"결과는 독립이 아니라 새로운 종류의 의존이다. 무한한 메뉴는 손님을 해방하지 않고 결정의 노동을 손님에게 옮긴다. 손님은 결국 그 노동을 대신해 줄 누군가(알고리즘·채널·지인)에게 넘긴다. 남는 자유는 '누가 나 대신 고를지'를 고르는 좁은 자유다."}],"links":[{"word":"Instead of","role":"'~대신에' — 채널 몇 개 → 무한한 정보원이라는 대체"},{"word":"but","role":"not because ~ but because — '잘 믿어서'가 아니라 '비교의 비용' 때문이라는 원인 전환"},{"word":"when","role":"선택이 '수단'일 때와 '과업'일 때를 가르는 조건"},{"word":"then","role":"“The more we are offered, then,” — 앞의 원리(평가는 주의를 소모한다)에서 끌어낸 귀결"},{"word":"merely","role":"'단지 ~할 뿐' — 무한한 메뉴가 해방이 아니라 노동의 이동일 뿐임을 한정"}],"pointers":[{"word":"it","ref":"What it produced — 앞 문장의 freedom of choice"},{"word":"This","ref":"This is the paradox — 1문단의 현상(비교하지 않고 두세 개로 돌아감)"},{"word":"that labor","ref":"hands that labor back — the labor of deciding(결정의 노동)"},{"word":"it","ref":"whoever is willing to take it — that labor"}],"thesis":"“The result is not independence but a new kind of dependence.” (3문단) — 그리고 마지막 문장 “we choose who chooses for us”가 이 의존의 정체를 압축합니다.","checks":[{"type":"ox","q":"이 글은 선택지가 많아질수록 판단의 질이 높아진다고 본다.","answer":false,"why":"1문단 “What it produced, more often, was exhaustion”와 2문단의 주의(attention) 논리가 반대를 말합니다. 선택지가 늘면 평가할 대상이 늘고, 평가가 주의를 소모해 판단할 여력이 줄어듭니다."},{"type":"pick","q":"이 글의 '풍요로운 메뉴의 역설'을 가장 잘 설명한 것은?","options":["선택지가 늘수록 판단에 쓸 주의가 줄어 오히려 타인에게 선택을 맡기게 된다","선택지가 적을수록 사람들은 더 만족한다","메뉴가 많으면 가격이 오르고 품질이 떨어진다","정보가 많을수록 사람들은 더 신중하게 비교한다","자유로운 선택은 언제나 판단을 개선한다"],"answer":0,"why":"2문단의 논리(선택지 증가 → 평가 증가 → 주의 소모 → 판단력 저하)와 3문단의 귀결(결정의 노동을 대신해 줄 누군가에게 넘김)이 합쳐진 설명입니다. '선택지가 적을수록 만족한다'는 이 글의 주장이 아닙니다."}]},"step3":{"hint":"함축 의미 문제는 밑줄 친 표현의 '문맥상 기능'을 묻습니다. 바로 앞뒤 문장에서 it·that labor 같은 표현이 무엇을 가리키는지 먼저 확인하세요.","questions":[{"no":1,"type":"빈칸 추론","stem":"다음 글의 빈칸에 들어갈 말로 가장 적절한 것은?","material":[{"label":"지문 (2문단)","text":["This is the paradox of an abundant menu. Choice is valuable when it is a way of getting what you want; it becomes a burden when it is a task you must perform before you are allowed to want anything. Every additional option must be evaluated, and evaluation consumes exactly the resource that good judgment requires: attention. The more we are offered, then, {b}"]}],"choices":[{"t":"the less attention remains for judging any of it","ok":true,"why":"바로 앞 문장 “evaluation consumes exactly the resource that good judgment requires: attention”이 근거입니다. 선택지가 늘면 평가할 대상이 늘고, 평가는 주의를 소모하므로 판단에 쓸 주의가 줄어듭니다. The more ~, the less ~ 구문으로 빈칸이 완성됩니다."},{"t":"the more carefully we compare what is offered","ok":false,"why":"본문은 정반대를 말합니다. 선택지가 많을수록 사람들은 비교를 포기하고 익숙한 두세 개로 돌아갑니다."},{"t":"the sooner we learn to distrust our own preferences","ok":false,"why":"'자기 선호를 불신하게 된다'는 내용은 글에 없습니다. 문제는 선호의 신뢰가 아니라 판단에 쓸 주의의 양입니다."},{"t":"the more equally the sources are treated","ok":false,"why":"정보원을 공평하게 대우하는 문제가 아닙니다. 오히려 사람들은 익숙한 소수만 보게 됩니다."},{"t":"the stronger our appetite for unfamiliar opinions becomes","ok":false,"why":"낯선 의견에 대한 욕구가 커진다는 것은 1문단과 정반대입니다. 사람들은 이미 믿는 것을 확인해 주는 쪽으로 돌아갑니다."}],"solution":"정답 ①. 빈칸 앞 문장이 '선택지 평가는 좋은 판단이 요구하는 자원, 즉 주의를 소모한다'고 말합니다. 그러므로 '많이 제공받을수록' 남는 것은 '판단할 주의가 더 적은 것'입니다. 3문단의 “moves the labor of deciding onto the diner”와 “a new kind of dependence”가 이 결론을 이어받습니다."},{"no":2,"type":"글의 순서","stem":"주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?","material":[{"label":"주어진 글","text":["The early promise of the internet was simple: no one would again be limited to what a handful of editors decided they should see. Instead of a few channels, there would be an infinity of sources, and freedom of choice was expected to produce better judgment."]},{"label":"(A)","text":["This is the paradox of an abundant menu. Choice is valuable when it is a way of getting what you want; it becomes a burden when it is a task you must perform before you are allowed to want anything. Every additional option must be evaluated, and evaluation consumes exactly the resource that good judgment requires: attention."]},{"label":"(B)","text":["The result is not independence but a new kind of dependence. Algorithmic feeds, partisan channels, and like-minded friends all offer the same relief, and all of them choose on our behalf. A menu of infinite length does not liberate the diner. It merely moves the labor of deciding onto the diner, who eventually hands that labor back to whoever is willing to take it. The freedom that survives is real but narrow: we choose who chooses for us."]},{"label":"(C)","text":["What it produced, more often, was exhaustion. Confronted with a hundred accounts of the same event, most people do not compare a hundred; they return to the two or three that confirm what they already suspected, not because they are credulous but because comparison has a cost."]}],"choices":[{"t":"(A) - (B) - (C)","ok":false,"why":"(A)의 “This is the paradox of an abundant menu”에서 This가 가리킬 현상이 앞에 없습니다. 제시문은 '기대'만 말했고, 그 결과가 아직 나오지 않았습니다."},{"t":"(A) - (C) - (B)","ok":false,"why":"같은 이유로 (A)가 먼저 올 수 없고, (C)의 '생산된 것'이 (A)의 '역설'보다 먼저 와야 합니다. 또 (B)의 “The result”가 무엇의 결과인지도 흐려집니다."},{"t":"(C) - (A) - (B)","ok":true,"why":"(C)의 “What it produced”가 제시문의 “was expected to produce”를 받아 '기대와 다른 결과(피로)'를 제시합니다. 이어 (A)의 “This is the paradox”가 그 현상의 원리(주의의 소모)를 설명하고, (B)의 “The result is not independence but ~”이 논의를 귀결로 닫습니다."},{"t":"(C) - (B) - (A)","ok":false,"why":"(B)의 “The result”는 (A)의 원리 설명을 받아야 자연스럽습니다. (A)가 마지막에 오면 결론 뒤에 원리가 남아 글의 마무리가 흐려집니다."},{"t":"(B) - (C) - (A)","ok":false,"why":"(B)가 처음 오면 “The result”와 “the same relief”가 가리킬 내용이 없습니다. 또 (A)의 “This is the paradox”도 앞의 현상을 필요로 합니다."}],"solution":"정답 ③. 제시문은 '자유로운 선택이 더 나은 판단을 낳으리라 기대했다'로 끝납니다. (C)의 What it produced가 바로 그 기대를 받아 '피로'라는 실제 결과를 놓고, (A)의 This가 그 현상을 가리키며 '왜 그런지'(평가는 주의를 소모한다)를 설명합니다. (B)의 The result는 (A)의 원리에서 나온 귀결로, “we choose who chooses for us”라는 마무리까지 이어집니다."},{"no":3,"type":"함축 의미","stem":"밑줄 친 “It merely moves the labor of deciding onto the diner, who eventually hands that labor back to whoever is willing to take it”가 다음 글에서 의미하는 바로 가장 적절한 것은?","material":[{"label":"지문 (3문단)","text":["The result is not independence but a new kind of dependence. Algorithmic feeds, partisan channels, and like-minded friends all offer the same relief, and all of them choose on our behalf. A menu of infinite length does not liberate the diner. {u}It merely moves the labor of deciding onto the diner, who eventually hands that labor back to whoever is willing to take it.{/u} The freedom that survives is real but narrow: we choose who chooses for us."]}],"choices":[{"t":"선택지가 무한하면 결정의 수고만 이용자에게로 옮겨지고, 결국 이용자는 그 수고를 대신해 줄 누군가에게 선택을 맡긴다","ok":true,"why":"It은 '무한히 긴 메뉴', 즉 무제한의 선택지를 가리킵니다. “moves the labor of deciding onto the diner”는 결정의 수고가 이용자에게 전가된다는 뜻이고, “hands that labor back to whoever is willing to take it”은 그 수고를 대신 떠맡아 주는 쪽(알고리즘·채널·지인)에게 선택을 넘긴다는 뜻입니다."},{"t":"식당은 메뉴가 많을수록 손님에게 더 많은 서비스를 제공한다","ok":false,"why":"식당은 비유일 뿐이고, 문장은 서비스가 늘어난다고 말하지 않습니다. 오히려 손님에게 '노동'이 옮겨 온다고 말합니다."},{"t":"선택의 자유가 클수록 사람들은 더 빨리 결정을 내린다","ok":false,"why":"'더 빨리 결정한다'는 내용은 없습니다. 결정이 빨라지는 것이 아니라 결정할 주의가 줄어듭니다."},{"t":"무한한 메뉴는 이용자에게 결정을 미루지 말고 즉시 고르라고 요구한다","ok":false,"why":"문장의 방향이 반대입니다. 메뉴는 결정을 '요구'하는 데 그치지 않고, 그 결정의 수고를 이용자에게 떠넘깁니다."},{"t":"결정을 대신해 주는 사람은 결국 그 책임도 대신 진다","ok":false,"why":"책임( responsibility)은 이 문장에 나오지 않습니다. 문제는 책임이 아니라 '선택을 누가 하는가'입니다. 본문에 없는 단어를 끌어온 선지입니다."}],"solution":"정답 ①. 문장은 '무한한 메뉴 → 결정의 노동이 손님에게로 → 손님이 그 노동을 대신해 줄 누군가에게 넘김'의 두 단계 이동을 그립니다. 앞 문장 “does not liberate the diner”와 뒤 문장 “we choose who chooses for us”가 같은 뜻을 반복하므로, 해방이 아니라 '선택을 넘기는 자유'만 남는다는 것이 핵심입니다."}]}}]}
+</script>
+<script>
+(function(){
+  "use strict";
+
+  var CIRC = ["①","②","③","④","⑤","⑥"];
+  var KEY = "reading_progress_v1";
+  var DATA = null;
+  try { DATA = JSON.parse(document.getElementById("reading-data").textContent); } catch(e) {}
+  if(!DATA || !DATA.passages || !DATA.passages.length){
+    document.getElementById("view").innerHTML = '<div class="noscript">지문 데이터를 읽지 못했습니다. 페이지를 새로 고쳐 주세요.</div>';
+    return;
+  }
+  var PS = DATA.passages;
+
+  var state = { attempts:{}, revealed:{}, open:{}, checks:{}, answers:{}, words:{} };
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      if(o && typeof o === "object"){
+        ["attempts","revealed","open","checks","answers","words"].forEach(function(k){
+          if(o[k] && typeof o[k] === "object") state[k] = o[k];
+        });
+      }
+    }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  var cur = 0;
+  var viewEl = document.getElementById("view");
+  var tabsEl = document.getElementById("tabs");
+  var barEl  = document.getElementById("progressbar");
+  var metaEl = document.getElementById("progressmeta");
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function fmt(s){
+    return esc(s)
+      .replace(/\{b\}/g, '<span class="blank"></span>')
+      .replace(/\{u\}/g, '<span class="ul">')
+      .replace(/\{\/u\}/g, '</span>');
+  }
+  function count(arr, fn){ var n=0; for(var i=0;i<arr.length;i++){ if(fn(arr[i],i)) n++; } return n; }
+
+  /* ---------- progress ---------- */
+  function s1count(p){ return count(p.step1.sentences, function(_,i){ return !!state.revealed[p.id+"-s"+i]; }); }
+  function s1done(p){ return s1count(p) === p.step1.sentences.length; }
+  function s2count(p){ return count(p.step2.checks, function(_,i){ return state.checks[p.id+"-c"+i] !== undefined; }); }
+  function s2done(p){ return !!state.open[p.id+"-flow"] && s2count(p) === p.step2.checks.length; }
+  function s3count(p){ return count(p.step3.questions, function(_,i){ return state.answers[p.id+"-q"+i] !== undefined; }); }
+  function s3done(p){ return s3count(p) === p.step3.questions.length; }
+  function doneCount(p){ return (s1done(p)?1:0)+(s2done(p)?1:0)+(s3done(p)?1:0); }
+  function correctCount(p){
+    return count(p.step3.questions, function(q,i){
+      var a = state.answers[p.id+"-q"+i];
+      return a !== undefined && q.choices[a] && q.choices[a].ok;
+    });
+  }
+
+  /* ---------- builders ---------- */
+  function stepHead(no, title, desc, stateText, done){
+    return '<div class="step-head">'+
+      '<div class="step-no">'+no+'</div>'+
+      '<div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></div>'+
+      '<span class="chipstate'+(done?' done':'')+'">'+(done?'완료':esc(stateText))+'</span>'+
+      '</div>';
+  }
+  function hintBlock(text, key){
+    var on = !!state.open["hint:"+key];
+    return '<div class="hint">'+
+      '<button class="hint-btn" data-act="hint" data-key="'+esc(key)+'" aria-expanded="'+(on?"true":"false")+'">💡 힌트 보기</button>'+
+      '<div class="hint-body"'+(on?'':' hidden')+'>'+fmt(text)+'</div>'+
+      '</div>';
+  }
+  function sheet(p){
+    var h = '<section class="sheet">';
+    h += '<div class="sheet-top"><span class="kind">'+esc(p.kind)+'</span><span class="kicker">'+esc(p.kicker)+'</span></div>';
+    h += '<h2>지문 '+p.num+' · '+esc(p.title)+'</h2>';
+    h += '<div class="words"><div class="words-head">핵심 어휘 '+p.words.length+'개<em>칩을 누르면 뜻이 보입니다</em></div><div class="chips">';
+    for(var i=0;i<p.words.length;i++){
+      var w = p.words[i], wk = p.id+"-w"+i, on = !!state.words[wk];
+      h += '<button class="chip'+(on?' open':'')+'" data-act="word" data-key="'+wk+'"><span class="c-en">'+esc(w.en)+'</span><span class="c-ko">'+esc(w.ko)+'</span></button>';
+    }
+    h += '</div></div>';
+    h += '<div class="passage">';
+    for(var j=0;j<p.passage.length;j++){ h += '<p>'+fmt(p.passage[j])+'</p>'; }
+    h += '</div></section>';
+    return h;
+  }
+  function step1(p){
+    var s = p.step1, n = s1count(p);
+    var h = '<section class="step">';
+    h += stepHead(1, "구문 끊어 읽기", "먼저 스스로 끊어 읽어 보고, 해설로 확인하세요.", n+"/"+s.sentences.length, s1done(p));
+    h += hintBlock(s.hint, p.id+"-1");
+    for(var i=0;i<s.sentences.length;i++){
+      var sn = s.sentences[i], k = p.id+"-s"+i, opened = !!state.revealed[k];
+      h += '<div class="sent"><div class="sent-label">문장 '+(i+1)+'</div>';
+      h += '<p class="en-sent">'+fmt(sn.en)+'</p>';
+      h += '<textarea class="attempt" rows="2" data-attempt="'+k+'" placeholder="여기에 / 로 끊어 읽은 데까지 적어 보세요 (선택)">'+esc(state.attempts[k]||"")+'</textarea>';
+      if(!opened){
+        h += '<button class="reveal-btn" data-act="reveal" data-key="'+k+'">끊어 읽기 &amp; 구문 해설 보기</button>';
+      } else {
+        h += '<div class="reveal-done">✔ 끊어 읽기 &amp; 구문 해설 열림</div>';
+        h += '<div class="reveal-body">';
+        h += '<div class="block-label">① 끊어 읽기 — / 단위로 끊고 뜻을 붙이면</div><ul class="chunks">';
+        for(var c=0;c<sn.chunks.length;c++){
+          h += '<li><span class="c-en">'+fmt(sn.chunks[c].t)+'</span><span class="c-ko">'+fmt(sn.chunks[c].ko)+'</span></li>';
+        }
+        h += '</ul>';
+        h += '<div class="block-label">② 구조 해설 — 주어(S)·동사(V)·수식</div><ul class="struct">';
+        for(var d=0;d<sn.struct.length;d++){
+          h += '<li><span class="tag '+esc(sn.struct[d].tag)+'">'+esc(sn.struct[d].tag)+'</span><span>'+fmt(sn.struct[d].text)+'</span></li>';
+        }
+        h += '</ul>';
+        h += '<div class="literal"><span>직독직해</span><p>'+fmt(sn.literal)+'</p></div>';
+        h += '</div>';
+      }
+      h += '</div>';
+    }
+    h += '</section>';
+    return h;
+  }
+  function step2(p){
+    var s = p.step2, opened = !!state.open[p.id+"-flow"], done = s2done(p);
+    var h = '<section class="step">';
+    h += stepHead(2, "핵심·논리 파악", "흐름과 연결어를 먼저 짚어 보고, 주제문으로 확인하세요.", "체크 "+s2count(p)+"/"+s.checks.length, done);
+    h += hintBlock(s.hint, p.id+"-2");
+    h += '<div class="block-label">먼저 내가 짚어 보기</div>';
+    for(var i=0;i<s.checks.length;i++){
+      var ck = s.checks[i], qk = p.id+"-c"+i, a = state.checks[qk];
+      var right = (a === undefined) ? false : (ck.type === "ox" ? ((a===1) === ck.answer) : (a === ck.answer));
+      h += '<div class="check"><p class="check-q">'+(ck.type==="ox"?"OX ":"고르기 ")+(i+1)+'. '+fmt(ck.q)+'</p>';
+      if(ck.type === "ox"){
+        h += '<div class="ox">';
+        var pairs = [["O",1],["X",0]];
+        for(var t=0;t<pairs.length;t++){
+          var val = pairs[t][1], cls = "";
+          if(a !== undefined && a === val){ cls = (right ? " sel-ok" : " sel-no"); }
+          h += '<button class="'+cls.trim()+'" data-act="ox" data-q="'+qk+'" data-v="'+val+'"'+(a!==undefined?" disabled":"")+'>'+pairs[t][0]+'</button>';
+        }
+        h += '</div>';
+      } else {
+        h += '<div class="pick">';
+        for(var oi=0;oi<ck.options.length;oi++){
+          var pcls = "";
+          if(a !== undefined){
+            if(oi === ck.answer) pcls = "sel-ok";
+            else if(oi === a) pcls = "sel-no";
+          }
+          h += '<button class="'+pcls+'" data-act="pick" data-q="'+qk+'" data-v="'+oi+'"'+(a!==undefined?" disabled":"")+'>'+CIRC[oi]+' '+esc(ck.options[oi])+'</button>';
+        }
+        h += '</div>';
+      }
+      if(a !== undefined){
+        var label = (ck.type === "ox") ? (ck.answer ? "O" : "X") : CIRC[ck.answer];
+        h += '<div class="check-why'+(right?'':' miss')+'">'+
+             (right ? '<b>✔ 맞았습니다.</b> ' : '✘ 정답은 '+label+'입니다. ')+
+             fmt(ck.why)+'</div>';
+      }
+      h += '</div>';
+    }
+    if(!opened){
+      h += '<button class="reveal-btn" data-act="flow" data-key="'+p.id+'-flow" style="margin-top:12px">핵심 흐름 &amp; 주제문 열기</button>';
+    } else {
+      h += '<div class="flow-body">';
+      h += '<div class="block-label">논리 흐름</div><div class="flow">';
+      for(var f=0;f<s.flow.length;f++){
+        h += '<div class="flow-row"><span class="flow-tag">'+esc(s.flow[f].label)+'</span><p>'+fmt(s.flow[f].text)+'</p></div>';
+      }
+      h += '</div>';
+      h += '<div class="block-label">핵심 연결어</div><ul class="struct">';
+      for(var l=0;l<s.links.length;l++){
+        h += '<li><span class="tag">'+esc(s.links[l].word)+'</span><span>'+fmt(s.links[l].role)+'</span></li>';
+      }
+      h += '</ul>';
+      h += '<div class="block-label">지시어 · 대명사 추적</div><ul class="struct">';
+      for(var q=0;q<s.pointers.length;q++){
+        h += '<li><span class="tag">'+esc(s.pointers[q].word)+'</span><span>'+fmt(s.pointers[q].ref)+'</span></li>';
+      }
+      h += '</ul>';
+      h += '<div class="thesis"><b>주제문</b><br>'+fmt(s.thesis)+'</div>';
+      h += '</div>';
+    }
+    h += '</section>';
+    return h;
+  }
+  function question(p, qd, idx){
+    var qk = p.id+"-q"+idx, a = state.answers[qk];
+    var ai = 0;
+    for(var i=0;i<qd.choices.length;i++){ if(qd.choices[i].ok) ai = i; }
+    var h = '<div class="q"><div class="q-head"><span class="q-no">문제 '+(idx+1)+'</span><span class="q-type">'+esc(qd.type)+'</span></div>';
+    h += '<p class="q-stem">'+fmt(qd.stem)+'</p>';
+    if(qd.material){
+      for(var m=0;m<qd.material.length;m++){
+        h += '<div class="q-material"><div class="q-mat-label">'+esc(qd.material[m].label)+'</div>';
+        for(var t=0;t<qd.material[m].text.length;t++){
+          h += '<p>'+fmt(qd.material[m].text[t])+'</p>';
+        }
+        h += '</div>';
+      }
+    }
+    h += '<div class="choices">';
+    for(var ci=0;ci<qd.choices.length;ci++){
+      var cls = "choice";
+      if(a !== undefined){
+        if(qd.choices[ci].ok) cls += " ok";
+        else if(ci === a) cls += " ng";
+        else cls += " dim";
+      }
+      h += '<button class="'+cls+'" data-act="choice" data-q="'+qk+'" data-v="'+ci+'"'+(a!==undefined?" disabled":"")+'>'+
+           '<span class="num">'+CIRC[ci]+'</span><span>'+fmt(qd.choices[ci].t)+'</span></button>';
+    }
+    h += '</div>';
+    if(a !== undefined){
+      var ok = !!(qd.choices[a] && qd.choices[a].ok);
+      h += '<div class="result '+(ok?"ok":"ng")+'">';
+      h += '<div class="result-head">'+(ok ? "✔ 정답입니다" : "✘ 아쉽습니다. 정답은 "+CIRC[ai]+"번")+'</div>';
+      h += '<p class="solution">'+fmt(qd.solution)+'</p>';
+      h += '<div class="block-label">선지별 해설</div><ul class="why">';
+      for(var w=0;w<qd.choices.length;w++){
+        h += '<li class="'+(qd.choices[w].ok?"y":"n")+'"><b>'+CIRC[w]+'</b> '+fmt(qd.choices[w].why)+'</li>';
+      }
+      h += '</ul>';
+      h += '<details class="trans"><summary>지문 전체 해석 보기</summary>';
+      for(var tr=0;tr<p.translation.length;tr++){ h += '<p>'+fmt(p.translation[tr])+'</p>'; }
+      h += '</details>';
+      h += '<button class="again" data-act="again" data-q="'+qk+'">다시 풀기</button>';
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function step3(p){
+    var s = p.step3;
+    var h = '<section class="step">';
+    h += stepHead(3, "수능 실전 문제", "빈칸 추론 · 글의 순서 · 함축 의미 — 선지를 누르면 바로 채점됩니다.", "정답 "+correctCount(p)+"/"+s.questions.length, s3done(p));
+    h += hintBlock(s.hint, p.id+"-3");
+    for(var i=0;i<s.questions.length;i++){ h += question(p, s.questions[i], i); }
+    h += '</section>';
+    return h;
+  }
+
+  /* ---------- render ---------- */
+  function renderTabs(){
+    var h = "";
+    for(var i=0;i<PS.length;i++){
+      var p = PS[i];
+      h += '<button class="tab'+(i===cur?" active":"")+'" data-act="tab" data-tab="'+i+'"'+(i===cur?' aria-current="true"':'')+'>'+
+           '<b>지문 '+(i+1)+'</b><i>'+doneCount(p)+'/3 단계</i></button>';
+    }
+    tabsEl.innerHTML = h;
+  }
+  function renderProgress(){
+    var total = 0, done = 0, cor = 0, qs = 0;
+    for(var i=0;i<PS.length;i++){
+      total += 3; done += doneCount(PS[i]); cor += correctCount(PS[i]); qs += PS[i].step3.questions.length;
+    }
+    barEl.style.width = (total ? Math.round(done/total*100) : 0) + "%";
+    metaEl.innerHTML = '<span>전체 진도 <b>'+done+'</b>/'+total+' 단계</span><span>맞힌 문제 <b>'+cor+'</b>/'+qs+'</span>';
+  }
+  function render(keepScroll){
+    var y = window.scrollY || 0;
+    var p = PS[cur];
+    viewEl.innerHTML = sheet(p) + step1(p) + step2(p) + step3(p);
+    renderTabs();
+    renderProgress();
+    if(keepScroll){ window.scrollTo(0, y); }
+  }
+
+  /* ---------- events ---------- */
+  function findAction(el){
+    while(el && el !== document.body){
+      if(el.getAttribute && el.getAttribute("data-act")) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+  document.addEventListener("click", function(ev){
+    var el = findAction(ev.target);
+    if(!el) return;
+    var act = el.getAttribute("data-act");
+    var key = el.getAttribute("data-key");
+    var qk  = el.getAttribute("data-q");
+    var v   = el.getAttribute("data-v");
+
+    if(act === "tab"){
+      cur = parseInt(el.getAttribute("data-tab"), 10) || 0;
+      render(false);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if(act === "hint"){
+      var body = el.parentNode.querySelector(".hint-body");
+      if(body){
+        var nowOpen = body.hasAttribute("hidden");
+        if(nowOpen) body.removeAttribute("hidden"); else body.setAttribute("hidden","");
+        el.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        state.open["hint:"+key] = nowOpen; save();
+      }
+      return;
+    }
+    if(act === "word"){
+      state.words[key] = !state.words[key];
+      if(state.words[key]) el.classList.add("open"); else el.classList.remove("open");
+      save();
+      return;
+    }
+    if(act === "reveal"){
+      state.revealed[key] = true; save(); render(true); return;
+    }
+    if(act === "flow"){
+      state.open[key] = true; save(); render(true); return;
+    }
+    if(act === "ox" || act === "pick"){
+      state.checks[qk] = parseInt(v, 10); save(); render(true); return;
+    }
+    if(act === "choice"){
+      state.answers[qk] = parseInt(v, 10); save(); render(true); return;
+    }
+    if(act === "again"){
+      delete state.answers[qk]; save(); render(true); return;
+    }
+    if(act === "reset"){
+      if(window.confirm("이 기기에 저장된 진도(끊어 읽기 메모 포함)를 모두 지웁니다. 계속할까요?")){
+        state = { attempts:{}, revealed:{}, open:{}, checks:{}, answers:{}, words:{} };
+        save(); render(false); window.scrollTo(0, 0);
+      }
+      return;
+    }
+  });
+  document.addEventListener("input", function(ev){
+    var el = ev.target;
+    if(el && el.getAttribute && el.getAttribute("data-attempt")){
+      state.attempts[el.getAttribute("data-attempt")] = el.value;
+      save();
+    }
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>
