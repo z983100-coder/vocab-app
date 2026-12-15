@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>Longman Structure &amp; Written Expression (Skills 1–60) 인터랙티브 워크북 v2 (S펜 필기 지원)</title>
+<title>Longman Structure &amp; Written Expression (Skills 1–60) 인터랙티브 워크북 v3 (S펜 필기 밀림 완벽 방지)</title>
 <style>
   :root {
     --bg-main: #f4f6f9;
@@ -457,17 +457,25 @@
     height: 100%;
     z-index: 20;
     pointer-events: none; /* default when pen is OFF */
-    touch-action: pan-y;  /* allow vertical scroll by finger */
+    touch-action: auto;
+  }
+
+  body.pen-mode-active {
+    overscroll-behavior-y: contain;
   }
 
   body.pen-mode-active .section-canvas {
     pointer-events: auto;
     cursor: crosshair;
+    touch-action: none !important; /* 브라우저 기본 스크롤·제스처 완전 차단 (필기 밀림 방지) */
   }
 
-  body.pen-mode-active .section-card {
+  body.pen-mode-active .section-card,
+  body.pen-mode-active .section-body {
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
   }
 
   .section-header {
@@ -874,7 +882,7 @@
     <main id="content">
       <div class="guide-banner">
         <div>
-          <strong>✍️ 태블릿 S펜 필기 가이드:</strong> 상단의 <strong>[✏️ 펜 필기: OFF]</strong> 버튼을 눌러 <strong>ON</strong>으로 켜면 각 단원 카드 위 어디든 S펜으로 자유롭게 밑줄, 괄호, 슬래시(/)를 그을 수 있습니다. <strong>「S펜 전용」</strong>이 켜져 있으면 <strong>S펜은 필기</strong>, <strong>손가락은 화면 스크롤</strong>로 자동 분리됩니다. (PC 마우스 테스트 시에는「S펜 전용」체크를 해제하세요.)
+          <strong>✍️ 태블릿 S펜 필기 가이드 (밀림 방지 적용):</strong> 상단의 <strong>[✏️ 펜 필기: OFF]</strong> 버튼을 눌러 <strong>ON</strong>으로 켜면 카드 위에서 S펜으로 괄호 <code>( )</code>나 글씨를 써도 화면이 절대 밀리지 않습니다. <strong>「S펜 전용」</strong>이 켜져 있을 때 화면을 내리려면 <strong>손가락으로 스크롤</strong>하거나 <strong>카드 바깥 여백</strong>을 드래그하세요. (PC 마우스 사용 시에는「S펜 전용」체크를 해제하세요.)
         </div>
       </div>
 
@@ -1183,19 +1191,44 @@ function initAllCanvases() {
     let isDrawing = false;
     let currentStroke = null;
     let activePointerId = null;
+    let isFingerScrolling = false;
+    let lastTouchY = 0;
+
+    // Prevent Android WebView/Chrome from hijacking S-Pen gestures (like vertical strokes in parentheses)
+    canvas.addEventListener('touchstart', (e) => {
+      if (!penEnabled) return;
+      // Check if any touch is a stylus/pen (touchType === 'stylus' on supported browsers, or radiusX/Y === 0)
+      const hasStylus = Array.from(e.touches).some(t => t.touchType === 'stylus' || (t.radiusX === 0 && t.radiusY === 0));
+      if (!penOnlyCheck.checked || hasStylus) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!penEnabled) return;
+      const hasStylus = Array.from(e.touches).some(t => t.touchType === 'stylus' || (t.radiusX === 0 && t.radiusY === 0));
+      if (isDrawing || !penOnlyCheck.checked || hasStylus) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     canvas.addEventListener('pointerdown', (e) => {
       if (!penEnabled) return;
 
-      // Palm rejection / Finger scrolling support:
-      // If "S펜 전용" is checked and user touches with finger ('touch'), let browser scroll!
+      // Palm rejection + manual smooth finger scrolling when touch-action is 'none':
+      // Keeping CSS touch-action: none prevents Chrome from starting a scroll gesture when S-Pen touches down!
       if (penOnlyCheck.checked && e.pointerType === 'touch') {
+        // Ignore palm touches (large contact area) while still allowing 1-finger scroll
+        if ((e.width && e.width > 35) || (e.height && e.height > 35)) return;
+        isFingerScrolling = true;
+        activePointerId = e.pointerId;
+        lastTouchY = e.clientY;
         return;
       }
 
       e.preventDefault();
       e.stopPropagation();
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       activePointerId = e.pointerId;
       isDrawing = true;
 
@@ -1221,6 +1254,12 @@ function initAllCanvases() {
     });
 
     canvas.addEventListener('pointermove', (e) => {
+      if (isFingerScrolling && e.pointerId === activePointerId) {
+        const dy = lastTouchY - e.clientY;
+        lastTouchY = e.clientY;
+        window.scrollBy(0, dy);
+        return;
+      }
       if (!isDrawing || e.pointerId !== activePointerId || !currentStroke) return;
       e.preventDefault();
 
@@ -1237,6 +1276,11 @@ function initAllCanvases() {
     });
 
     const endStroke = (e) => {
+      if (isFingerScrolling && e.pointerId === activePointerId) {
+        isFingerScrolling = false;
+        activePointerId = null;
+        return;
+      }
       if (!isDrawing || e.pointerId !== activePointerId) return;
       isDrawing = false;
       activePointerId = null;
@@ -1338,12 +1382,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateTouchActionPolicy() {
     const canvases = document.querySelectorAll('.section-canvas');
     canvases.forEach(c => {
-      if (!penEnabled) {
-        c.style.touchAction = 'auto';
-      } else {
-        // When S-Pen only is checked, allow finger pan-y scrolling while S-Pen draws cleanly!
-        c.style.touchAction = penOnlyCheck.checked ? 'pan-y' : 'none';
-      }
+      // Always lock native touch-action to 'none' when pen mode is active so S-Pen vertical strokes never trigger browser scrolling
+      c.style.touchAction = penEnabled ? 'none' : 'auto';
     });
   }
 
