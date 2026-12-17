@@ -579,10 +579,100 @@
     border-color: var(--accent);
     color: #fff;
   }
+
+  /* 저장 안내 배너 */
+  .banner {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-radius: 13px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .banner.show { display: flex; }
+
+  .banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .banner-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .banner-close {
+    margin-left: auto;
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1;
+    padding: 3px 5px;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .banner-close:active { opacity: 1; }
+
+  /* 하단 저장 상태 + 기록 초기화 */
+  .app-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 2px 2px 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .save-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .save-hint.warn { color: var(--amber); font-weight: 600; }
+
+  .reset-link {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .reset-link:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
 <div class="app">
+  <div class="banner" id="browserTip" role="status">
+    <div class="banner-text">
+      <span class="banner-title">공부 기록을 유지하려면 크롬·사파리로 열어주세요</span>
+      <span>공부한 내용은 이 브라우저에 자동으로 저장돼요. 카카오톡 안에서 열면 창을 닫을 때 기록이 지워질 수 있어요.</span>
+    </div>
+    <button class="banner-close" id="browserTipClose" type="button" aria-label="안내 닫기">✕</button>
+  </div>
+
   <header class="header">
     <h1 class="deck-title" id="deckTitle">수능 필수 영단어</h1>
     <span class="word-badge" id="wordBadge">10단어</span>
@@ -725,6 +815,11 @@ attribute ~의 탓으로 돌리다
       </div>
     </div>
   </section>
+
+  <footer class="app-footer">
+    <span class="save-hint" id="saveHint">💾 공부 기록이 이 기기에 자동 저장돼요</span>
+    <button class="reset-link" id="resetProgressBtn" type="button">기록 초기화</button>
+  </footer>
 </div>
 
 <script>
@@ -735,13 +830,35 @@ attribute ~의 탓으로 돌리다
 
   const KEY_TITLE = 'vocab_title_wm1_10';
   const KEY_WORDS = 'vocab_words_wm1_10';
+  const KEY_PROGRESS = 'vocab_progress_wordmaster';
+  const KEY_BANNER_HIDDEN = 'vocab_wordmaster_tip_hidden';
+  const PROGRESS_VERSION = 1;
+
+  let usingCustomWords = false;   // 선생님이 저장한 단어장을 쓰는 중인지
+  let progressReady = false;      // 초기 복원 전에는 저장하지 않음
+  let storageOK = true;           // localStorage 사용 가능 여부
+
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { storageOK = false; return null; }
+  }
+
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch (e) { storageOK = false; return false; }
+  }
+
+  function storageRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
 
   function loadStoredWords() {
     try {
       const raw = localStorage.getItem(KEY_WORDS);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          usingCustomWords = true;
+          return parsed;
+        }
       }
     } catch (e) {}
     return DEFAULT_WORDS.slice();
@@ -808,6 +925,7 @@ attribute ~의 탓으로 돌리다
   let quizAnswered = false;
   let quizModeOnlyUnknown = false;
   let quizLimit = 0; // 0 = all
+  let quizQuestionShown = false;
 
   // DOM refs
   const deckTitleEl = document.getElementById('deckTitle');
@@ -852,17 +970,37 @@ attribute ~의 탓으로 돌리다
   const parsePreview = document.getElementById('parsePreview');
   const saveToast = document.getElementById('saveToast');
 
+  const browserTipEl = document.getElementById('browserTip');
+  const browserTipClose = document.getElementById('browserTipClose');
+  const saveHintEl = document.getElementById('saveHint');
+  const resetProgressBtn = document.getElementById('resetProgressBtn');
+
 
 
   function switchTab(name) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
-    if (name === 'quiz' && quizPool.length === 0) {
-      startQuiz(false);
+    if (name === 'quiz') {
+      if (quizPool.length === 0) {
+        startQuiz(false);
+      } else {
+        showQuizStage();
+      }
     }
     if (name === 'edit') {
       syncEditorInputs();
     }
+  }
+
+  // 저장해 둔 테스트가 있으면 그 자리에서 이어서 보여 준다
+  function showQuizStage() {
+    if (quizIdx >= quizPool.length) {
+      showQuizResult();
+      return;
+    }
+    quizStage.style.display = 'flex';
+    quizResult.style.display = 'none';
+    if (!quizQuestionShown) renderQuizQuestion();
   }
 
   tabBtns.forEach(btn => {
@@ -876,12 +1014,237 @@ attribute ~의 탓으로 돌리다
     quizUnknownBtn.textContent = '모르는 단어만 (' + unknownSet.size + ')';
   }
 
+  // ---------- 공부 기록 저장 / 복원 ----------
+  // 단어 목록의 길이·내용이 바뀌어도 안전하게 다시 맞출 수 있도록
+  // 인덱스 대신 영어 단어 문자열을 저장한다.
+  function deckFingerprint(list) {
+    let h = 0;
+    for (let i = 0; i < list.length; i++) {
+      const s = String(list[i].en || '') + '\u0001' + String(list[i].ko || '') + '\u0002' + String(list[i].day || '');
+      for (let j = 0; j < s.length; j++) h = (h * 31 + s.charCodeAt(j)) >>> 0;
+    }
+    return list.length + '-' + h.toString(36);
+  }
+
+  function buildIndexMap(list) {
+    const map = new Map();
+    list.forEach((w, i) => {
+      const key = String(w && w.en ? w.en : '');
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(i);
+    });
+    return map;
+  }
+
+  function englishOf(indices, source) {
+    const out = [];
+    indices.forEach(i => {
+      const w = source[i];
+      if (w && w.en) out.push(String(w.en));
+    });
+    return out;
+  }
+
+  function updateSaveHint() {
+    if (!saveHintEl) return;
+    if (!storageOK) {
+      saveHintEl.textContent = '⚠️ 이 브라우저에서는 기록이 저장되지 않아요';
+      saveHintEl.classList.add('warn');
+    } else {
+      saveHintEl.textContent = '💾 공부 기록이 이 기기에 자동 저장돼요';
+      saveHintEl.classList.remove('warn');
+    }
+  }
+
+  function saveProgress() {
+    if (!progressReady) return;
+    try {
+      const saved = {
+        v: PROGRESS_VERSION,
+        day: currentDay,
+        fp: deckFingerprint(words),
+        unknown: englishOf(Array.from(unknownSet), words),
+        onlyUnknown: !!onlyUnknown,
+        order: englishOf(cardOrder, words),
+        pos: cardPos,
+        quiz: quizPool.length ? {
+          pool: englishOf(quizPool, words),
+          idx: quizIdx,
+          score: quizScore,
+          wrong: englishOf(quizWrong, words),
+          onlyUnknown: !!quizModeOnlyUnknown,
+          limit: quizLimit
+        } : null,
+        savedAt: Date.now()
+      };
+      storageSet(KEY_PROGRESS, JSON.stringify(saved));
+      updateSaveHint();
+    } catch (e) {}
+  }
+
+  function readSavedProgress() {
+    const raw = storageGet(KEY_PROGRESS);
+    if (!raw) return null;
+    try {
+      const s = JSON.parse(raw);
+      if (!s || s.v !== PROGRESS_VERSION) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+
+  function applySavedProgress(s) {
+    if (!s) return false;
+    try {
+      // 1) 보던 DAY 복원 (기본 단어장을 쓰는 경우에만 / 선생님이 저장한 단어장은 그대로 둔다)
+      if (!usingCustomWords && typeof s.day === 'string' && s.day !== 'ALL' && DAYS.indexOf(s.day) > 0) {
+        const dayWords = ALL_WM_WORDS.filter(w => w.day === s.day);
+        if (dayWords.length > 0) {
+          currentDay = s.day;
+          words = dayWords;
+        }
+      }
+
+      const map = buildIndexMap(words);
+      const takeIndex = (en, used) => {
+        const arr = map.get(String(en || ''));
+        if (!arr) return -1;
+        for (let k = 0; k < arr.length; k++) {
+          if (!used.has(arr[k])) { used.add(arr[k]); return arr[k]; }
+        }
+        return -1;
+      };
+
+      // 2) 몰라요 표시 복원 (없어진 단어는 조용히 건너뛴다)
+      const usedUnknown = new Set();
+      unknownSet.clear();
+      (Array.isArray(s.unknown) ? s.unknown : []).forEach(en => {
+        const idx = takeIndex(en, usedUnknown);
+        if (idx >= 0) unknownSet.add(idx);
+      });
+
+      // 3) 카드 순서 복원 (모자란 단어는 뒤에 붙여 빠뜨리지 않는다)
+      const usedOrder = new Set();
+      const restoredOrder = [];
+      (Array.isArray(s.order) ? s.order : []).forEach(en => {
+        const idx = takeIndex(en, usedOrder);
+        if (idx >= 0) restoredOrder.push(idx);
+      });
+      if (restoredOrder.length > 0) {
+        for (let i = 0; i < words.length; i++) if (!usedOrder.has(i)) restoredOrder.push(i);
+        cardOrder = restoredOrder;
+      } else {
+        cardOrder = words.map((_, i) => i);
+      }
+
+      // 4) 보던 위치 복원 (범위를 벗어나지 않게)
+      onlyUnknown = !!s.onlyUnknown && unknownSet.size > 0;
+      const activeLen = onlyUnknown ? cardOrder.filter(i => unknownSet.has(i)).length : cardOrder.length;
+      const pos = Math.floor(Number(s.pos));
+      cardPos = Number.isFinite(pos) ? Math.max(0, Math.min(pos, activeLen)) : 0;
+
+      // 5) 풀던 4지선다 테스트 이어 풀기
+      if (s.quiz && Array.isArray(s.quiz.pool)) {
+        const usedQuiz = new Set();
+        const pool = [];
+        s.quiz.pool.forEach(en => {
+          const idx = takeIndex(en, usedQuiz);
+          if (idx >= 0) pool.push(idx);
+        });
+        if (pool.length > 0) {
+          quizPool = pool;
+          const qIdx = Math.floor(Number(s.quiz.idx));
+          quizIdx = Number.isFinite(qIdx) ? Math.max(0, Math.min(qIdx, pool.length)) : 0;
+          const qScore = Math.floor(Number(s.quiz.score));
+          quizScore = Number.isFinite(qScore) ? Math.max(0, Math.min(qScore, pool.length)) : 0;
+          quizWrong = (Array.isArray(s.quiz.wrong) ? s.quiz.wrong : [])
+            .map(en => {
+              const arr = map.get(String(en || ''));
+              return (arr && arr.length) ? arr[0] : -1;
+            })
+            .filter(i => i >= 0);
+          quizModeOnlyUnknown = !!s.quiz.onlyUnknown;
+          const qLimit = Math.floor(Number(s.quiz.limit));
+          quizLimit = Number.isFinite(qLimit) ? Math.max(0, qLimit) : 0;
+        }
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function syncQuizControls() {
+    quizAllBtn.classList.toggle('active', !quizModeOnlyUnknown);
+    quizUnknownBtn.classList.toggle('active', !!quizModeOnlyUnknown);
+    document.querySelectorAll('.quiz-limit-btn').forEach(b => {
+      b.classList.toggle('active', (Number(b.dataset.limit) || 0) === quizLimit);
+    });
+  }
+
+  function resetStudyProgress() {
+    const ok = window.confirm('이 기기에 저장된 공부 기록을 지우고 처음부터 시작할까요?\n\n· 몰라요 표시, 보던 위치, 풀던 테스트 기록이 지워져요.\n· 단어장과 제목은 그대로 남아요.');
+    if (!ok) return;
+
+    unknownSet.clear();
+    onlyUnknown = false;
+    filterUnknownBtn.classList.remove('active');
+    cardOrder = words.map((_, i) => i);
+    cardPos = 0;
+
+    quizPool = [];
+    quizIdx = 0;
+    quizScore = 0;
+    quizWrong = [];
+    quizAnswered = false;
+    quizModeOnlyUnknown = false;
+    quizQuestionShown = false;
+    quizAllBtn.classList.add('active');
+    quizUnknownBtn.classList.remove('active');
+
+    if (document.getElementById('panel-quiz').classList.contains('active')) {
+      startQuiz(false);
+    } else {
+      quizStage.style.display = 'flex';
+      quizResult.style.display = 'none';
+    }
+
+    renderCard();
+    renderList();
+    storageRemove(KEY_PROGRESS);
+
+    if (saveHintEl) {
+      saveHintEl.classList.remove('warn');
+      saveHintEl.textContent = '기록을 지웠어요. 처음부터 시작해요!';
+      setTimeout(() => { updateSaveHint(); }, 2400);
+    }
+  }
+
+  const IN_APP_BROWSER_MARKS = ['KAKAOTALK', 'KAKAOSTORY', 'Instagram', 'FBAN', 'FBAV', 'NAVER(inapp', 'Line/', 'everytimeApp', 'daumapps', 'WhatsApp'];
+
+  function isInAppBrowser() {
+    const ua = navigator.userAgent || '';
+    return IN_APP_BROWSER_MARKS.some(m => ua.indexOf(m) !== -1);
+  }
+
+  function setupBrowserTip(hasSavedProgress) {
+    if (!browserTipEl) return;
+    const dismissed = storageGet(KEY_BANNER_HIDDEN) === '1';
+    if (!dismissed && (isInAppBrowser() || !hasSavedProgress || !storageOK)) {
+      browserTipEl.classList.add('show');
+    }
+  }
+
   function getActiveOrder() {
     if (!onlyUnknown) return cardOrder;
     return cardOrder.filter(idx => unknownSet.has(idx));
   }
 
   function renderCard() {
+    renderCardView();
+    saveProgress();
+  }
+
+  function renderCardView() {
     updateHeader();
     const active = getActiveOrder();
     if (active.length === 0) {
@@ -1110,6 +1473,17 @@ attribute ~의 탓으로 돌리다
     renderList();
   });
 
+  if (browserTipClose) {
+    browserTipClose.addEventListener('click', () => {
+      browserTipEl.classList.remove('show');
+      storageSet(KEY_BANNER_HIDDEN, '1');
+    });
+  }
+
+  if (resetProgressBtn) {
+    resetProgressBtn.addEventListener('click', resetStudyProgress);
+  }
+
   // Quiz logic
   function shuffleArr(arr) {
     const a = arr.slice();
@@ -1150,6 +1524,7 @@ attribute ~의 탓으로 돌리다
     }
 
     quizAnswered = false;
+    quizQuestionShown = true;
     quizNextBtn.style.display = 'none';
     quizCounterEl.textContent = (quizIdx + 1) + ' / ' + quizPool.length;
 
@@ -1188,9 +1563,11 @@ attribute ~의 탓으로 돌리다
       });
       quizOptionsEl.appendChild(btn);
     });
+    saveProgress();
   }
 
   function showQuizResult() {
+    quizQuestionShown = false;
     quizStage.style.display = 'none';
     quizResult.style.display = 'flex';
     quizScoreText.textContent = quizScore + ' / ' + quizPool.length;
@@ -1214,6 +1591,7 @@ attribute ~의 탓으로 돌리다
       quizWrongSection.style.display = 'none';
       retryWrongBtn.style.display = 'none';
     }
+    saveProgress();
   }
 
   quizNextBtn.addEventListener('click', () => {
@@ -1358,10 +1736,18 @@ attribute ~의 탓으로 돌리다
   });
 
   // Initial render (does NOT write to localStorage)
+  const savedProgress = readSavedProgress();
+  if (savedProgress) applySavedProgress(savedProgress);
+
   renderDayBar();
+  filterUnknownBtn.classList.toggle('active', onlyUnknown);
+  syncQuizControls();
   updateHeader();
   renderCard();
   renderList();
+  updateSaveHint();
+  setupBrowserTip(!!savedProgress);
+  progressReady = true;
 })();
 </script>
 </body>
